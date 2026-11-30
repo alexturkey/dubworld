@@ -1670,9 +1670,9 @@ multidict==7.2.0 \
     #   -c cpu.txt + ek_tts_xtts.txt (sürümler)
     #   aiohttp
     #   yarl
-narwhals==2.27.1 \
-    --hash=sha256:aed93076a3ea42d9c32c88e4eb5ea422a21937011cbe1f480f9572a523c82094 \
-    --hash=sha256:d057df13f5852b8e157596e82eb5e955fad267425df5e420e0ee9863da483b31
+narwhals==2.29.0 \
+    --hash=sha256:1c69b3dc30240f6e848c5a673cafc86affa44184ecce721e25b7194663ad10dc \
+    --hash=sha256:eb19c877d9a705300bcc9414499a07b32a52db703369414e57e474ca5fc63c42
     # via
     #   -c cpu.txt + ek_tts_xtts.txt (sürümler)
     #   scikit-learn
