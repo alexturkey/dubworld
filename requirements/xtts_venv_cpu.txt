@@ -600,9 +600,9 @@ cycler==0.12.1 \
     # via
     #   -c cpu.txt + ek_tts_xtts.txt (sürümler)
     #   matplotlib
-decorator==5.3.1 \
-    --hash=sha256:4cbcdd55a6efadb9dbea26b858f4fb3264567b52d69ca0d25b721b553f60ea82 \
-    --hash=sha256:f47fe6fdbd2edd623ecfe36875d37aba411624e2670dd395dddae1358689bb3c
+decorator==5.3.2 \
+    --hash=sha256:d3fb2a434ac31e231d14175ecbda823d83f26b7e45270cd7cd4d0350264b79e2 \
+    --hash=sha256:d9883f1b8259e3bfc42565d0bc6fdc760012008552aa449f75efd2d48319b82b
     # via
     #   -c cpu.txt + ek_tts_xtts.txt (sürümler)
     #   librosa
