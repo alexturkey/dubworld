@@ -150,7 +150,7 @@ PyPI, never copied into this repository.
 | ema-lightning | 1.1.0 | Apache-2.0 | extra:tts-ema | EMA Lightning TTS code (§1) |
 | fastcluster | 1.3.0 | BSD-2-Clause OR GPL-2.0-or-later | core | dual-licensed; used under BSD-2-Clause |
 | faster-whisper | 1.2.1 | MIT | core |  |
-| filelock | 4.2.4 | MIT | core/extra:demucs/extra:tts-xtts |  |
+| filelock | 4.3.0 | MIT | core/extra:demucs/extra:tts-xtts |  |
 | flatbuffers | 25.12.19 | Apache-2.0 | core |  |
 | fonttools | 4.67.0 | MIT | core/extra:tts-xtts |  |
 | frozenlist | 1.8.0 | Apache-2.0 | core/extra:tts-xtts |  |
@@ -203,16 +203,16 @@ PyPI, never copied into this repository.
 | onnx | 1.21.0 | Apache-2.0 | core |  |
 | onnxruntime | 1.31.0 | MIT | core |  |
 | opencv-python-headless | 5.0.0.93 | Apache-2.0 | extra:akilli-kare |  |
-| opentelemetry-api | 1.45.1 | Apache-2.0 | core |  |
-| opentelemetry-exporter-http-transport | 0.66b1 | Apache-2.0 | core |  |
-| opentelemetry-exporter-otlp | 1.45.1 | Apache-2.0 | core |  |
-| opentelemetry-exporter-otlp-common | 0.66b1 | Apache-2.0 | core |  |
-| opentelemetry-exporter-otlp-proto-common | 1.45.1 | Apache-2.0 | core |  |
-| opentelemetry-exporter-otlp-proto-grpc | 1.45.1 | Apache-2.0 | core |  |
-| opentelemetry-exporter-otlp-proto-http | 1.45.1 | Apache-2.0 | core |  |
-| opentelemetry-proto | 1.45.1 | Apache-2.0 | core |  |
-| opentelemetry-sdk | 1.45.1 | Apache-2.0 | core |  |
-| opentelemetry-semantic-conventions | 0.66b1 | Apache-2.0 | core |  |
+| opentelemetry-api | 1.45.2 | Apache-2.0 | core |  |
+| opentelemetry-exporter-http-transport | 0.66b2 | Apache-2.0 | core |  |
+| opentelemetry-exporter-otlp | 1.45.2 | Apache-2.0 | core |  |
+| opentelemetry-exporter-otlp-common | 0.66b2 | Apache-2.0 | core |  |
+| opentelemetry-exporter-otlp-proto-common | 1.45.2 | Apache-2.0 | core |  |
+| opentelemetry-exporter-otlp-proto-grpc | 1.45.2 | Apache-2.0 | core |  |
+| opentelemetry-exporter-otlp-proto-http | 1.45.2 | Apache-2.0 | core |  |
+| opentelemetry-proto | 1.45.2 | Apache-2.0 | core |  |
+| opentelemetry-sdk | 1.45.2 | Apache-2.0 | core |  |
+| opentelemetry-semantic-conventions | 0.66b2 | Apache-2.0 | core |  |
 | openunmix | 1.3.0 | MIT | extra:demucs |  |
 | optuna | 5.0.0 | MIT | core |  |
 | packaging | 26.3 | Apache-2.0 OR BSD-2-Clause | core/extra:tts-xtts |  |
