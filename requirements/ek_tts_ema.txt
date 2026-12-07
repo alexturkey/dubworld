@@ -189,9 +189,9 @@ ema-lightning==1.1.0 \
     --hash=sha256:70c146a1dca6587c1c104faa07a5057523adaa50fd49fd816eeae3c0122f8db0 \
     --hash=sha256:c11e31a187b627cb6820733e7a280da24ac7028b9688e7d9fa6d85e813e11f05
     # via -r ek_tts_ema.in
-filelock==4.2.4 \
-    --hash=sha256:301241438c57936ef93f4243a94f2559022268bfcf9b375a9a72eb0f8db8358e \
-    --hash=sha256:c6d8663535e1650ee430507b4ffbac7b464dd64b7647ea0112a9f406499d163d
+filelock==4.3.0 \
+    --hash=sha256:143407310acf479e82d88068e3b9a6486f45fb410c0ed8729fe7359eaabeb6f1 \
+    --hash=sha256:f933f39f7e01249a4a49b9abab30edc6d4b874624c3de5dd0b0d137aa8adb979
     # via
     #   -c gpu.txt (sürümler)
     #   huggingface-hub

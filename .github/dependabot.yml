@@ -12,8 +12,14 @@ updates:
     commit-message:
       prefix: "bagimlilik"
     ignore:
+      # Old-PC support first: torch >= 2.10 Windows cu128 wheels drop sm_61 (GTX 10xx, Pascal).
       - dependency-name: "torch"
       - dependency-name: "torchaudio"
+      # transformers 5.x needs huggingface-hub >= 1.5; the pinned XTTS / faster-whisper stack is not measured on it.
+      - dependency-name: "transformers"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "huggingface-hub"
+        update-types: ["version-update:semver-major"]
       - dependency-name: "ctranslate2"
       # Upper-bounded by an upstream pin; a bump breaks the install (docs/engineering/pinned-values.md, "Upstream-capped packages").
       - dependency-name: "coqui-tts-trainer"
