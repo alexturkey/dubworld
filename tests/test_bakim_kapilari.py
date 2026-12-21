@@ -255,7 +255,7 @@ def test_repo_kapi_kaydi_betiklerle_ayni():
     import pr_kombinasyon
 
     ayar = json.loads((SCRIPTS / "repo_kapi.json").read_text(encoding="utf-8"))
-    assert ayar["kit_surumu"] == 2 and ayar["repo"]["ad"] == "DubWorld"
+    assert ayar["kit_surumu"] == 3 and ayar["repo"]["ad"] == "DubWorld"
     assert sorted(pr_kombinasyon.HOST_IZIN) == ayar["izinli_alan_adlari"]
     assert ayar["hata"]["kod_oneki"] == "DW"
     kart = {(a, b) for a, b, _ in _kart_satirlari("EN")}
