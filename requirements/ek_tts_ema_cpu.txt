@@ -189,9 +189,9 @@ ema-lightning==1.1.0 \
     --hash=sha256:70c146a1dca6587c1c104faa07a5057523adaa50fd49fd816eeae3c0122f8db0 \
     --hash=sha256:c11e31a187b627cb6820733e7a280da24ac7028b9688e7d9fa6d85e813e11f05
     # via -r ek_tts_ema.in
-filelock==4.3.0 \
-    --hash=sha256:143407310acf479e82d88068e3b9a6486f45fb410c0ed8729fe7359eaabeb6f1 \
-    --hash=sha256:f933f39f7e01249a4a49b9abab30edc6d4b874624c3de5dd0b0d137aa8adb979
+filelock==4.6.2 \
+    --hash=sha256:0b1f2853ba8e2497316a5c8df19f02c2d658d3c4374a24206a5c8a0b071f874a \
+    --hash=sha256:115d34506566898db8d5ff1e2a09a7a5714442ba3e85c9865bd8fa77d7ce3a05
     # via
     #   -c cpu.txt (sürümler)
     #   huggingface-hub
