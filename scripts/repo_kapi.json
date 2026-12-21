@@ -1,6 +1,6 @@
 {
   "_not": "Kit ayar dosyasi (repo-ekibi kiti, kit surumu 2). Bu repoda kapi betikleri (denetim.py, pr_kapi.py, pr_kombinasyon.py) sabitleri KENDI icinden okur; bu dosya kayittir ve bir test (tests/test_bakim_kapilari.py) izinli alan adlari ile cikis kodlarinin betikle ayni kaldigini sinar. CHECKOUT/SETUP-PYTHON SHA'lari .github/workflows/ci.yml icindedir.",
-  "kit_surumu": 2,
+  "kit_surumu": 3,
   "kurulu_parcalar": {
     "K-00": 1,
     "K-02": 1,
