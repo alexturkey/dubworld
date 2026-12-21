@@ -199,7 +199,8 @@ can be moved to a different image; a digest cannot. To update: read the new inde
 
 Some transitive dependencies are pinned by an upper bound set by the package that pulls them in, not by us. Moving to a
 newer version breaks the install until that upstream bound is relaxed, so Dependabot ignores only the versions above the
-bound (`.github/dependabot.yml`); patch releases below it are still proposed.
+bound (`.github/dependabot.yml`). Dependabot opens version update PRs only for `yt-dlp` (it updates the derived locks only
+partly), so every other package is bumped by hand with `scripts/kilitle.ps1`; alerts stay visible.
 
 | Package | Pin | Bound set by | Where | Check |
 |---|---|---|---|---|

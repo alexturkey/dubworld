@@ -11,6 +11,11 @@ updates:
     labels: ["bagimlilik"]
     commit-message:
       prefix: "bagimlilik"
+    # Version PRs only for yt-dlp (URL downloads break when it gets old; its pin lives in one lock, so the PR is complete).
+    # Other packages are pinned in several derived locks that Dependabot updates only partly; they are bumped by hand with
+    # scripts/kilitle.ps1. Alerts stay visible. `allow` also limits security update PRs: remove it before relying on them.
+    allow:
+      - dependency-name: "yt-dlp"
     ignore:
       # Old-PC support first: torch >= 2.10 Windows cu128 wheels drop sm_61 (GTX 10xx, Pascal).
       - dependency-name: "torch"
@@ -26,7 +31,7 @@ updates:
         versions: [">=0.4.0"]  # coqui-tts 0.27.5 requires coqui-tts-trainer<0.4.0
       - dependency-name: "antlr4-python3-runtime"
         versions: [">=4.10"]  # omegaconf 2.3 requires antlr4-python3-runtime==4.9.*
-      # transformers 4.57.6 requires tokenizers<=0.23.0; 0.22.x patches are still proposed. Look at this line again when the
+      # transformers 4.57.6 requires tokenizers<=0.23.0. Look at this line again when the
       # transformers pin changes. It also silences security update PRs for these versions (alerts stay visible).
       - dependency-name: "tokenizers"
         versions: [">0.23.0"]

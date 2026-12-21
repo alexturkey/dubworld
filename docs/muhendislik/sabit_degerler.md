@@ -199,7 +199,8 @@ Etiket başka bir imaja taşınabilir, özet taşınamaz. Güncelleme: yeni dizi
 
 Bazı geçişli bağımlılıklar bizim değil, onları çeken paketin koyduğu üst sınırla kilitlidir. Daha yeni sürüme geçmek
 o üst paketin sınırı gevşemeden kurulumu bozar; bu yüzden Dependabot yalnız sınırın üstündeki sürümleri yok sayar
-(`.github/dependabot.yml`), sınırın altındaki yamalar önerilmeye devam eder.
+(`.github/dependabot.yml`). Dependabot sürüm güncelleme PR'ını yalnız `yt-dlp` için açar (türetilmiş kilitleri yarım
+güncelliyor); öteki paketler elle `scripts/kilitle.ps1` ile yükseltilir, uyarılar görünür kalır.
 
 | Paket | Kilit | Sınırı koyan | Nerede | Kontrol |
 |---|---|---|---|---|
