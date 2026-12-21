@@ -26,6 +26,10 @@ updates:
         versions: [">=0.4.0"]  # coqui-tts 0.27.5 requires coqui-tts-trainer<0.4.0
       - dependency-name: "antlr4-python3-runtime"
         versions: [">=4.10"]  # omegaconf 2.3 requires antlr4-python3-runtime==4.9.*
+      # transformers 4.57.6 requires tokenizers<=0.23.0; 0.22.x patches are still proposed. Look at this line again when the
+      # transformers pin changes. It also silences security update PRs for these versions (alerts stay visible).
+      - dependency-name: "tokenizers"
+        versions: [">0.23.0"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:

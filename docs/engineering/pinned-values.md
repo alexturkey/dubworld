@@ -205,6 +205,7 @@ bound (`.github/dependabot.yml`); patch releases below it are still proposed.
 |---|---|---|---|---|
 | `coqui-tts-trainer` | 0.3.x | `coqui-tts` 0.27.5: `coqui-tts-trainer<0.4.0` | `requirements/ek_tts_xtts.txt`, XTTS venv locks | `pip check` |
 | `antlr4-python3-runtime` | 4.9.3 | `omegaconf` 2.3: `antlr4-python3-runtime==4.9.*` | `requirements/gpu.txt`, `cpu.txt`, Demucs extras | `pip check` |
+| `tokenizers` | 0.22.x | `transformers` 4.57.6: `tokenizers<=0.23.0` (there is no stable 0.23.0) | XTTS locks, `cpu.txt`, `gpu.txt` | `pip check`; revisit when the `transformers` pin changes, and if a `tokenizers` security alert appears (the ignore entry also silences security update PRs) |
 
 How to try a newer version without breaking anything:
 
