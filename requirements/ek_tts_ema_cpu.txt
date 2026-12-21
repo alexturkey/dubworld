@@ -630,9 +630,9 @@ torch==2.8.0+cpu \
     # via
     #   -c cpu.txt (sürümler)
     #   ema-lightning
-tqdm==4.70.1 \
-    --hash=sha256:c293e525e6fef9c20e8728fd4612df02a0aa31bb5fe91ecd93e123b1b7bffa73 \
-    --hash=sha256:cefd0eca11b2a37a3aee776544d4f4ae913f02688135b5556b8788dfa474afc4
+tqdm==4.70.2 \
+    --hash=sha256:5420da0446299e28e4ffacbf567e78f76c304202c830ce2d8333284137ec592e \
+    --hash=sha256:ade66c02b42aad5b97ae4ac56d6a3811e1bba404be081ae325e95d510f39079c
     # via
     #   -c cpu.txt (sürümler)
     #   huggingface-hub
