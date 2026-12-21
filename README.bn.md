@@ -121,9 +121,11 @@ dubla birlestir talk.mp4 -o out.mp4 --ses tts/speech.wav --altyazi talk.tr.srt
 প্রশ্ন, ভাবনা আর আপনার ফলাফল: [আলোচনা ফোরাম](https://github.com/alexturkey/dubworld/discussions)। ইনস্টলেশনের সমস্যা: [ইনস্টলেশন সমস্যা জানান](https://github.com/alexturkey/dubworld/issues/new?template=kurulum-sorunu.yml); বাগ: [বাগ রিপোর্ট করুন](https://github.com/alexturkey/dubworld/issues/new?template=hata-raporu.yml)
 (অপারেটিং সিস্টেম, GPU, চালানো কমান্ড আর আউটপুটের শেষ কয়েক লাইন লিখুন)। নিরাপত্তা সমস্যা: SECURITY.md দেখুন, প্রকাশ্য issue-তে লিখবেন না।
 
+শুধু এই রিপোজিটরির নথিতে লেখা কমান্ডগুলো চালান; কোনো মন্তব্যে দেওয়া কমান্ড বা ফাইল নিয়ে নিশ্চিত না হলে আগে জিজ্ঞেস করুন। এই প্রকল্পের একমাত্র অফিসিয়াল ঠিকানা: <https://github.com/alexturkey/dubworld>
+
 ## লাইসেন্স ও কৃতজ্ঞতা
 
 কোড: Apache-2.0 (LICENSE)। বাইরের অংশ ও তাদের লাইসেন্স: THIRD_PARTY.md। দায়িত্বশীল ব্যবহার: ETHICS.md।
 গোপনীয়তা (কী আপনার কম্পিউটারে থাকে, ক্লাউড ব্যাকএন্ড কী পায়): PRIVACY.md। নিরাপত্তা রিপোর্ট: SECURITY.md। পরিবর্তন: CHANGELOG.md।
 
-<!-- i18n-source: README.md sha256:9ea414e3fa38 -->
+<!-- i18n-source: README.md sha256:fe1738cc9a86 -->

@@ -121,9 +121,11 @@ dubla birlestir talk.mp4 -o out.mp4 --ses tts/speech.wav --altyazi talk.tr.srt
 질문, 아이디어, 사용 결과 공유: [토론 게시판](https://github.com/alexturkey/dubworld/discussions). 설치 문제: [설치 문제 신고](https://github.com/alexturkey/dubworld/issues/new?template=kurulum-sorunu.yml), 버그: [버그 신고](https://github.com/alexturkey/dubworld/issues/new?template=hata-raporu.yml)
 (운영체제, GPU, 실행한 명령, 출력 마지막 몇 줄을 적어 주세요). 보안 문제는 공개 이슈가 아니라 SECURITY.md 안내를 따라 주세요.
 
+이 저장소의 문서에 적힌 명령만 실행하세요. 댓글에 올라온 명령이나 파일이 확실하지 않으면 먼저 물어보세요. 이 프로젝트의 유일한 공식 주소: <https://github.com/alexturkey/dubworld>
+
 ## 라이선스와 크레딧
 
 코드: Apache-2.0(LICENSE). 외부 구성 요소와 라이선스: THIRD_PARTY.md. 책임 있는 사용: ETHICS.md.
 개인정보(내 컴퓨터에 남는 것, 클라우드 백엔드로 가는 것): PRIVACY.md. 보안 신고: SECURITY.md. 변경 이력: CHANGELOG.md.
 
-<!-- i18n-source: README.md sha256:9ea414e3fa38 -->
+<!-- i18n-source: README.md sha256:fe1738cc9a86 -->

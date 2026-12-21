@@ -121,9 +121,11 @@ Každý sesterský repozitář má vlastní licenci, instalaci a issues; díky p
 Dotazy, nápady a vaše výsledky: [diskusní fórum](https://github.com/alexturkey/dubworld/discussions). Problém s instalací: [nahlásit problém s instalací](https://github.com/alexturkey/dubworld/issues/new?template=kurulum-sorunu.yml); chyby: [nahlásit chybu](https://github.com/alexturkey/dubworld/issues/new?template=hata-raporu.yml)
 (uveďte systém, GPU, spuštěný příkaz a poslední řádky výstupu). Bezpečnostní problémy: viz SECURITY.md, ne ve veřejném issue.
 
+Spouštějte jen příkazy uvedené v dokumentech tohoto repozitáře; pokud si nejste jisti příkazem nebo souborem z komentáře, nejdřív se zeptejte. Jediná oficiální adresa tohoto projektu je <https://github.com/alexturkey/dubworld>
+
 ## Licence a poděkování
 
 Kód: Apache-2.0 (LICENSE). Součásti třetích stran a jejich licence: THIRD_PARTY.md. Odpovědné používání: ETHICS.md.
 Soukromí (co zůstává na vašem počítači, co dostane cloudový backend): PRIVACY.md. Hlášení zranitelností: SECURITY.md. Změny: CHANGELOG.md.
 
-<!-- i18n-source: README.md sha256:9ea414e3fa38 -->
+<!-- i18n-source: README.md sha256:fe1738cc9a86 -->

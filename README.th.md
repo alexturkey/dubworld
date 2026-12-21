@@ -120,9 +120,11 @@ dubla birlestir talk.mp4 -o out.mp4 --ses tts/speech.wav --altyazi talk.tr.srt
 คำถาม ไอเดีย และผลงานของคุณ: [กระดานสนทนา](https://github.com/alexturkey/dubworld/discussions) ปัญหาการติดตั้ง: [แจ้งปัญหาการติดตั้ง](https://github.com/alexturkey/dubworld/issues/new?template=kurulum-sorunu.yml); บั๊ก: [แจ้งบั๊ก](https://github.com/alexturkey/dubworld/issues/new?template=hata-raporu.yml)
 (เขียนระบบปฏิบัติการ GPU คำสั่งที่รัน และบรรทัดท้าย ๆ ของผลลัพธ์) ปัญหาด้านความปลอดภัย: ดู SECURITY.md อย่าเขียนใน issue สาธารณะ
 
+รันเฉพาะคำสั่งที่เขียนไว้ในเอกสารของ repository นี้เท่านั้น หากไม่แน่ใจเกี่ยวกับคำสั่งหรือไฟล์ในความคิดเห็น ให้ถามก่อน ที่อยู่ทางการเพียงแห่งเดียวของโปรเจกต์นี้คือ <https://github.com/alexturkey/dubworld>
+
 ## สัญญาอนุญาตและเครดิต
 
 โค้ด: Apache-2.0 (LICENSE) ส่วนประกอบภายนอกและสัญญาอนุญาต: THIRD_PARTY.md การใช้งานอย่างรับผิดชอบ: ETHICS.md
 ความเป็นส่วนตัว (อะไรอยู่ในเครื่องคุณ แบ็กเอนด์คลาวด์ได้รับอะไร): PRIVACY.md รายงานความปลอดภัย: SECURITY.md การเปลี่ยนแปลง: CHANGELOG.md
 
-<!-- i18n-source: README.md sha256:9ea414e3fa38 -->
+<!-- i18n-source: README.md sha256:fe1738cc9a86 -->

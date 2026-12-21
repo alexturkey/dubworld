@@ -123,6 +123,8 @@ dubla birlestir talk.mp4 -o out.mp4 --ses tts/speech.wav --altyazi talk.tr.srt
 سوال، خیالات اور آپ کے نتائج: [بحث کا فورم](https://github.com/alexturkey/dubworld/discussions)۔ انسٹالیشن کا مسئلہ: [انسٹالیشن مسئلہ رپورٹ کریں](https://github.com/alexturkey/dubworld/issues/new?template=kurulum-sorunu.yml)؛ خرابیاں: [خرابی رپورٹ کریں](https://github.com/alexturkey/dubworld/issues/new?template=hata-raporu.yml)
 (آپریٹنگ سسٹم، GPU، چلائی گئی کمانڈ اور آؤٹ پٹ کی آخری لائنیں لکھیں)۔ سیکیورٹی کے مسائل: SECURITY.md دیکھیں، عوامی issue میں نہ لکھیں۔
 
+صرف وہی کمانڈز چلائیں جو اس ریپازٹری کی دستاویزات میں لکھی ہیں؛ کسی تبصرے میں دی گئی کمانڈ یا فائل پر یقین نہ ہو تو پہلے پوچھیں۔ اس منصوبے کا واحد سرکاری پتا: <https://github.com/alexturkey/dubworld>
+
 ## لائسنس اور اعتراف
 
 کوڈ: Apache-2.0 (LICENSE)۔ بیرونی حصے اور ان کے لائسنس: THIRD_PARTY.md۔ ذمہ دارانہ استعمال: ETHICS.md۔
@@ -130,4 +132,4 @@ dubla birlestir talk.mp4 -o out.mp4 --ses tts/speech.wav --altyazi talk.tr.srt
 
 </div>
 
-<!-- i18n-source: README.md sha256:9ea414e3fa38 -->
+<!-- i18n-source: README.md sha256:fe1738cc9a86 -->

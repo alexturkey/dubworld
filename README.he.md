@@ -123,6 +123,8 @@ dubla birlestir talk.mp4 -o out.mp4 --ses tts/speech.wav --altyazi talk.tr.srt
 שאלות, רעיונות והתוצאות שלכם: [פורום הדיונים](https://github.com/alexturkey/dubworld/discussions). בעיה בהתקנה: [דיווח על בעיית התקנה](https://github.com/alexturkey/dubworld/issues/new?template=kurulum-sorunu.yml); באגים: [דיווח על באג](https://github.com/alexturkey/dubworld/issues/new?template=hata-raporu.yml)
 (כתבו מערכת הפעלה, GPU, הפקודה שהרצתם והשורות האחרונות של הפלט). בעיות אבטחה: ראו SECURITY.md, לא ב-issue ציבורי.
 
+הריצו רק פקודות שכתובות במסמכי המאגר הזה; אם אינכם בטוחים לגבי פקודה או קובץ מתוך תגובה, שאלו קודם. הכתובת הרשמית היחידה של הפרויקט היא <https://github.com/alexturkey/dubworld>
+
 ## רישיון וקרדיטים
 
 קוד: Apache-2.0 (LICENSE). רכיבי צד שלישי ורישיונותיהם: THIRD_PARTY.md. שימוש אחראי: ETHICS.md.
@@ -130,4 +132,4 @@ dubla birlestir talk.mp4 -o out.mp4 --ses tts/speech.wav --altyazi talk.tr.srt
 
 </div>
 
-<!-- i18n-source: README.md sha256:9ea414e3fa38 -->
+<!-- i18n-source: README.md sha256:fe1738cc9a86 -->

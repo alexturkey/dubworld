@@ -117,6 +117,8 @@ dubla birlestir talk.mp4 -o out.mp4 --ses tts/speech.wav --altyazi talk.tr.srt
 質問・アイデア・結果: [Discussions](https://github.com/alexturkey/dubworld/discussions)。インストールの問題: [インストール issue](https://github.com/alexturkey/dubworld/issues/new?template=kurulum-sorunu.yml)、バグ: [バグ報告](https://github.com/alexturkey/dubworld/issues/new?template=hata-raporu.yml)
 （OS、GPU、コマンドと最後の出力行を添えてください）。セキュリティの問題は公開 issue ではなく SECURITY.md へ。
 
+このリポジトリの文書に書かれたコマンドだけを実行してください。コメントに書かれたコマンドやファイルに確信が持てないときは、先に質問してください。このプロジェクトの唯一の公式アドレス： <https://github.com/alexturkey/dubworld>
+
 ## ライセンスとクレジット
 
 コード：Apache-2.0（LICENSE）。サードパーティーのコンポーネントとライセンス：THIRD_PARTY.md。責任ある利用：ETHICS.md。
@@ -127,4 +129,4 @@ dubla birlestir talk.mp4 -o out.mp4 --ses tts/speech.wav --altyazi talk.tr.srt
 > This translation may lag; English is authoritative. この翻訳は遅れている場合があります。英語版が正本です。出典：README.md（同期マーカーは下記）。
 > 機械翻訳（Claude）です。修正の PR を歓迎します。
 
-<!-- i18n-source: README.md sha256:9ea414e3fa38 -->
+<!-- i18n-source: README.md sha256:fe1738cc9a86 -->

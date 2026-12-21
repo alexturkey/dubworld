@@ -121,9 +121,11 @@ dubla birlestir talk.mp4 -o out.mp4 --ses tts/speech.wav --altyazi talk.tr.srt
 Ερωτήσεις, ιδέες και τα αποτελέσματά σας: [φόρουμ συζητήσεων](https://github.com/alexturkey/dubworld/discussions). Πρόβλημα εγκατάστασης: [αναφορά προβλήματος εγκατάστασης](https://github.com/alexturkey/dubworld/issues/new?template=kurulum-sorunu.yml)· σφάλματα: [αναφορά σφάλματος](https://github.com/alexturkey/dubworld/issues/new?template=hata-raporu.yml)
 (γράψτε λειτουργικό σύστημα, GPU, την εντολή που εκτελέσατε και τις τελευταίες γραμμές της εξόδου). Θέματα ασφάλειας: δείτε το SECURITY.md, όχι σε δημόσιο issue.
 
+Εκτελείτε μόνο τις εντολές που γράφονται στα έγγραφα αυτού του αποθετηρίου· αν δεν είστε βέβαιοι για εντολή ή αρχείο από σχόλιο, ρωτήστε πρώτα. Η μόνη επίσημη διεύθυνση αυτού του έργου είναι <https://github.com/alexturkey/dubworld>
+
 ## Άδεια και αναφορές
 
 Κώδικας: Apache-2.0 (LICENSE). Εξωτερικά εξαρτήματα και οι άδειές τους: THIRD_PARTY.md. Υπεύθυνη χρήση: ETHICS.md.
 Ιδιωτικότητα (τι μένει στον υπολογιστή σας, τι λαμβάνει ένα cloud backend): PRIVACY.md. Αναφορές ασφάλειας: SECURITY.md. Αλλαγές: CHANGELOG.md.
 
-<!-- i18n-source: README.md sha256:9ea414e3fa38 -->
+<!-- i18n-source: README.md sha256:fe1738cc9a86 -->

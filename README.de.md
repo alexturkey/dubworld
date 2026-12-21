@@ -125,6 +125,8 @@ Jedes Schwester-Repository hat eigene Lizenz, Installation und Issues; feste Com
 Fragen, Ideen und Ergebnisse: [Discussions](https://github.com/alexturkey/dubworld/discussions). Installationsprobleme: [Installations-Issue](https://github.com/alexturkey/dubworld/issues/new?template=kurulum-sorunu.yml); Fehler: [Fehlerbericht](https://github.com/alexturkey/dubworld/issues/new?template=hata-raporu.yml)
 (mit Betriebssystem, GPU, Befehl und letzten Ausgabezeilen). Sicherheitslücken: SECURITY.md, nicht als öffentliches Issue.
 
+Führen Sie nur die Befehle aus, die in den Dokumenten dieses Repositorys stehen; wenn Sie bei einem Befehl oder einer Datei aus einem Kommentar unsicher sind, fragen Sie zuerst. Die einzige offizielle Adresse dieses Projekts ist <https://github.com/alexturkey/dubworld>
+
 ## Lizenz und Danksagung
 
 Code: Apache-2.0 (LICENSE). Drittkomponenten und ihre Lizenzen: THIRD_PARTY.md. Verantwortungsvolle Nutzung: ETHICS.md.
@@ -135,4 +137,4 @@ Datenschutz (was lokal bleibt, was ein Cloud-Dienst erhält): PRIVACY.md. Sicher
 > This translation may lag; English is authoritative. Diese Übersetzung kann hinterherhinken; maßgeblich ist die
 > englische Fassung. Quelle: README.md (Synchronisationsmarke unten). Maschinell übersetzt (Claude); Korrektur-PRs willkommen.
 
-<!-- i18n-source: README.md sha256:9ea414e3fa38 -->
+<!-- i18n-source: README.md sha256:fe1738cc9a86 -->

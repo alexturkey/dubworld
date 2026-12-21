@@ -121,9 +121,11 @@ Setiap repositori pendamping punya lisensi, cara pemasangan, dan issue sendiri; 
 Pertanyaan, ide, dan hasil Anda: [forum diskusi](https://github.com/alexturkey/dubworld/discussions). Masalah pemasangan: [laporkan masalah pemasangan](https://github.com/alexturkey/dubworld/issues/new?template=kurulum-sorunu.yml); bug: [laporkan bug](https://github.com/alexturkey/dubworld/issues/new?template=hata-raporu.yml)
 (tuliskan sistem operasi, GPU, perintah yang dijalankan, dan baris terakhir keluarannya). Masalah keamanan: lihat SECURITY.md, jangan ditulis di issue publik.
 
+Jalankan hanya perintah yang tertulis di dokumen repositori ini; jika ragu soal perintah atau berkas dari sebuah komentar, tanyakan dulu. Satu-satunya alamat resmi proyek ini adalah <https://github.com/alexturkey/dubworld>
+
 ## Lisensi dan atribusi
 
 Kode: Apache-2.0 (LICENSE). Komponen pihak ketiga dan lisensinya: THIRD_PARTY.md. Penggunaan yang bertanggung jawab: ETHICS.md.
 Privasi (apa yang tetap di komputer Anda, apa yang diterima backend cloud): PRIVACY.md. Laporan keamanan: SECURITY.md. Perubahan: CHANGELOG.md.
 
-<!-- i18n-source: README.md sha256:9ea414e3fa38 -->
+<!-- i18n-source: README.md sha256:fe1738cc9a86 -->

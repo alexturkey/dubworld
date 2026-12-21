@@ -121,9 +121,11 @@ Hər qardaş reponun öz lisenziyası, quraşdırması və issue-ları var; sabi
 Suallar, fikirlər və nəticələriniz: [müzakirə forumu](https://github.com/alexturkey/dubworld/discussions). Quraşdırma problemi: [quraşdırma problemini bildirin](https://github.com/alexturkey/dubworld/issues/new?template=kurulum-sorunu.yml); xətalar: [xəta bildirin](https://github.com/alexturkey/dubworld/issues/new?template=hata-raporu.yml)
 (əməliyyat sistemini, GPU-nu, işlətdiyiniz əmri və çıxışın son sətirlərini yazın). Təhlükəsizlik məsələləri: SECURITY.md-yə baxın, açıq issue-da yazmayın.
 
+Yalnız bu repozitoriyanın sənədlərində yazılmış əmrləri işə salın; şərhdəki əmr və ya fayla əmin deyilsinizsə, əvvəlcə soruşun. Bu layihənin yeganə rəsmi ünvanı: <https://github.com/alexturkey/dubworld>
+
 ## Lisenziya və təşəkkür
 
 Kod: Apache-2.0 (LICENSE). Xarici hissələr və onların lisenziyaları: THIRD_PARTY.md. Məsuliyyətli istifadə: ETHICS.md.
 Məxfilik (kompüterinizdə nə qalır, bulud arxa ucu nə alır): PRIVACY.md. Təhlükəsizlik bildirişləri: SECURITY.md. Dəyişikliklər: CHANGELOG.md.
 
-<!-- i18n-source: README.md sha256:9ea414e3fa38 -->
+<!-- i18n-source: README.md sha256:fe1738cc9a86 -->

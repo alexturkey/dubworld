@@ -138,10 +138,12 @@ Her kardeş repo kendi lisansını, kurulumunu ve sorun kaydını taşır; sabit
 Soru, fikir ve sonuçlar: [Discussions](https://github.com/alexturkey/dubworld/discussions). Kurulum sorunu: [kurulum formu](https://github.com/alexturkey/dubworld/issues/new?template=kurulum-sorunu.yml); hata: [hata raporu](https://github.com/alexturkey/dubworld/issues/new?template=hata-raporu.yml)
 (işletim sistemi, GPU, komut ve son satırlarını ekleyin). Güvenlik açıkları: SECURITY.md, herkese açık issue değil.
 
+Yalnız bu repodaki belgelerde yazan komutları çalıştırın; yorumdaki komut ya da dosyadan emin değilseniz sorun. Bu projenin tek resmî adresi: <https://github.com/alexturkey/dubworld>
+
 ## Lisans ve emek
 
 Kod: Apache-2.0 (LICENSE). Üçüncü taraf bileşenler ve lisansları: THIRD_PARTY.md. Sorumlu kullanım: ETHICS.md.
 Gizlilik (ne yerelde kalır, bulut arka ucu ne alır): PRIVACY.md. Güvenlik bildirimi: SECURITY.md. Değişiklikler: CHANGELOG.md.
 
-<!-- i18n-source: README.md sha256:9ea414e3fa38 -->
+<!-- i18n-source: README.md sha256:fe1738cc9a86 -->
 Artık python scripts/kurulum_sihirbazi.py komutuyla akıllı kurulum sihirbazını çalıştırabilirsiniz. İşletim sistemi, donanım ve venv konumunu otomatik algılar.

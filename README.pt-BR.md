@@ -121,9 +121,11 @@ Cada repositório irmão tem sua própria licença, instalação e issues; os co
 Dúvidas, ideias e resultados: [Discussões](https://github.com/alexturkey/dubworld/discussions). Problemas de instalação: [abrir issue de instalação](https://github.com/alexturkey/dubworld/issues/new?template=kurulum-sorunu.yml); bugs: [reportar bug](https://github.com/alexturkey/dubworld/issues/new?template=hata-raporu.yml)
 (informe o sistema, a GPU, o comando e as últimas linhas da saída). Falhas de segurança: SECURITY.md, nunca em issues públicas.
 
+Execute apenas os comandos escritos nos documentos deste repositório; se tiver dúvida sobre um comando ou arquivo publicado em um comentário, pergunte antes. O único endereço oficial deste projeto é <https://github.com/alexturkey/dubworld>
+
 ## Licença e créditos
 
 Código: Apache-2.0 (LICENSE). Componentes de terceiros e suas licenças: THIRD_PARTY.md. Uso responsável: ETHICS.md.
 Privacidade (o que fica no seu computador e o que um backend na nuvem recebe): PRIVACY.md. Relatos de segurança: SECURITY.md. Mudanças: CHANGELOG.md.
 
-<!-- i18n-source: README.md sha256:9ea414e3fa38 -->
+<!-- i18n-source: README.md sha256:fe1738cc9a86 -->

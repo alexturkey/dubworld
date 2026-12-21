@@ -121,9 +121,11 @@ Minden testvértárolónak saját licence, telepítése és issue-i vannak; a r�
 Kérdések, ötletek és az eredményeid: [beszélgetőfórum](https://github.com/alexturkey/dubworld/discussions). Telepítési gond: [telepítési probléma bejelentése](https://github.com/alexturkey/dubworld/issues/new?template=kurulum-sorunu.yml); hibák: [hiba bejelentése](https://github.com/alexturkey/dubworld/issues/new?template=hata-raporu.yml)
 (írd meg az operációs rendszert, a GPU-t, a futtatott parancsot és a kimenet utolsó sorait). Biztonsági ügyek: lásd SECURITY.md, ne nyilvános issue-ban.
 
+Csak az ebben a tárolóban lévő dokumentumokban szereplő parancsokat futtassa; ha egy hozzászólásban közölt parancsban vagy fájlban nem biztos, előbb kérdezzen. A projekt egyetlen hivatalos címe: <https://github.com/alexturkey/dubworld>
+
 ## Licenc és köszönetnyilvánítás
 
 Kód: Apache-2.0 (LICENSE). Külső összetevők és licenceik: THIRD_PARTY.md. Felelős használat: ETHICS.md.
 Adatvédelem (mi marad a gépeden, mit kap egy felhős háttérrendszer): PRIVACY.md. Biztonsági bejelentések: SECURITY.md. Változások: CHANGELOG.md.
 
-<!-- i18n-source: README.md sha256:9ea414e3fa38 -->
+<!-- i18n-source: README.md sha256:fe1738cc9a86 -->

@@ -121,9 +121,11 @@ Fiecare depozit-soră are licența, instalarea și issue-urile lui; datorită co
 Întrebări, idei și rezultatele dumneavoastră: [forum de discuții](https://github.com/alexturkey/dubworld/discussions). Problemă la instalare: [raportați o problemă de instalare](https://github.com/alexturkey/dubworld/issues/new?template=kurulum-sorunu.yml); erori: [raportați o eroare](https://github.com/alexturkey/dubworld/issues/new?template=hata-raporu.yml)
 (scrieți sistemul de operare, GPU-ul, comanda rulată și ultimele rânduri ale ieșirii). Probleme de securitate: vedeți SECURITY.md, nu într-un issue public.
 
+Rulați doar comenzile scrise în documentele acestui depozit; dacă nu sunteți sigur de o comandă sau un fișier dintr-un comentariu, întrebați mai întâi. Singura adresă oficială a acestui proiect este <https://github.com/alexturkey/dubworld>
+
 ## Licență și mulțumiri
 
 Cod: Apache-2.0 (LICENSE). Componente externe și licențele lor: THIRD_PARTY.md. Folosire responsabilă: ETHICS.md.
 Confidențialitate (ce rămâne pe calculatorul dumneavoastră, ce primește un backend din cloud): PRIVACY.md. Raportări de securitate: SECURITY.md. Schimbări: CHANGELOG.md.
 
-<!-- i18n-source: README.md sha256:9ea414e3fa38 -->
+<!-- i18n-source: README.md sha256:fe1738cc9a86 -->

@@ -121,9 +121,11 @@ Setiap repositori saudara mempunyai lesen, pemasangan dan isu sendiri; dengan co
 Soalan, idea dan hasil anda: [forum perbincangan](https://github.com/alexturkey/dubworld/discussions). Masalah pemasangan: [laporkan masalah pemasangan](https://github.com/alexturkey/dubworld/issues/new?template=kurulum-sorunu.yml); pepijat: [laporkan pepijat](https://github.com/alexturkey/dubworld/issues/new?template=hata-raporu.yml)
 (tulis sistem pengendalian, GPU, arahan yang dijalankan dan beberapa baris terakhir output). Isu keselamatan: lihat SECURITY.md, jangan tulis dalam isu awam.
 
+Jalankan hanya arahan yang ditulis dalam dokumen repositori ini; jika anda tidak pasti tentang arahan atau fail daripada komen, tanya dahulu. Satu-satunya alamat rasmi projek ini ialah <https://github.com/alexturkey/dubworld>
+
 ## Lesen dan penghargaan
 
 Kod: Apache-2.0 (LICENSE). Komponen pihak ketiga dan lesennya: THIRD_PARTY.md. Penggunaan bertanggungjawab: ETHICS.md.
 Privasi (apa yang kekal di komputer anda, apa yang diterima bahagian belakang awan): PRIVACY.md. Laporan keselamatan: SECURITY.md. Perubahan: CHANGELOG.md.
 
-<!-- i18n-source: README.md sha256:9ea414e3fa38 -->
+<!-- i18n-source: README.md sha256:fe1738cc9a86 -->

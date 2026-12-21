@@ -138,6 +138,8 @@ Each sibling keeps its own license, install and issues; pinned commits make the 
 Questions, ideas and results: [Discussions](https://github.com/alexturkey/dubworld/discussions). Install problems: [install issue](https://github.com/alexturkey/dubworld/issues/new?template=kurulum-sorunu.yml); bugs: [bug report](https://github.com/alexturkey/dubworld/issues/new?template=hata-raporu.yml)
 (add your OS, GPU, the command and its last lines). Security issues: SECURITY.md, not public issues.
 
+Run only the commands written in this repository's documents; if you are unsure about a command or file posted in a comment, ask first. The only official address of this project is <https://github.com/alexturkey/dubworld>
+
 ## License and credits
 
 Code: Apache-2.0 (LICENSE). Third-party components and their licenses: THIRD_PARTY.md. Responsible use: ETHICS.md.

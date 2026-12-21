@@ -121,9 +121,11 @@ Elke zusterrepository heeft een eigen licentie, installatie en issues; door de v
 Vragen, ideeën en je resultaten: [discussieforum](https://github.com/alexturkey/dubworld/discussions). Installatieprobleem: [installatieprobleem melden](https://github.com/alexturkey/dubworld/issues/new?template=kurulum-sorunu.yml); bugs: [bug melden](https://github.com/alexturkey/dubworld/issues/new?template=hata-raporu.yml)
 (vermeld besturingssysteem, GPU, de uitgevoerde opdracht en de laatste regels van de uitvoer). Beveiligingsproblemen: zie SECURITY.md, niet in een openbaar issue.
 
+Voer alleen de opdrachten uit die in de documenten van deze repository staan; twijfelt u aan een opdracht of bestand uit een reactie, vraag het dan eerst. Het enige officiële adres van dit project is <https://github.com/alexturkey/dubworld>
+
 ## Licentie en vermelding
 
 Code: Apache-2.0 (LICENSE). Externe onderdelen en hun licenties: THIRD_PARTY.md. Verantwoord gebruik: ETHICS.md.
 Privacy (wat op je computer blijft, wat een cloudbackend ontvangt): PRIVACY.md. Beveiligingsmeldingen: SECURITY.md. Wijzigingen: CHANGELOG.md.
 
-<!-- i18n-source: README.md sha256:9ea414e3fa38 -->
+<!-- i18n-source: README.md sha256:fe1738cc9a86 -->

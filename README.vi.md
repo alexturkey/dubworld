@@ -121,9 +121,11 @@ Mỗi kho mã đi kèm có giấy phép, cách cài và issue riêng; nhờ comm
 Câu hỏi, ý tưởng và kết quả của bạn: [diễn đàn thảo luận](https://github.com/alexturkey/dubworld/discussions). Lỗi cài đặt: [báo lỗi cài đặt](https://github.com/alexturkey/dubworld/issues/new?template=kurulum-sorunu.yml); lỗi chương trình: [gửi báo cáo lỗi](https://github.com/alexturkey/dubworld/issues/new?template=hata-raporu.yml)
 (ghi hệ điều hành, GPU, lệnh đã chạy và vài dòng cuối của kết quả). Vấn đề bảo mật: xem SECURITY.md, đừng viết trong issue công khai.
 
+Chỉ chạy các lệnh được viết trong tài liệu của kho mã này; nếu chưa chắc về một lệnh hay tệp đăng trong bình luận, hãy hỏi trước. Địa chỉ chính thức duy nhất của dự án này là <https://github.com/alexturkey/dubworld>
+
 ## Giấy phép và ghi công
 
 Mã nguồn: Apache-2.0 (LICENSE). Thành phần bên thứ ba và giấy phép: THIRD_PARTY.md. Sử dụng có trách nhiệm: ETHICS.md.
 Quyền riêng tư (thứ gì ở lại trên máy bạn, backend đám mây nhận được gì): PRIVACY.md. Báo cáo bảo mật: SECURITY.md. Thay đổi: CHANGELOG.md.
 
-<!-- i18n-source: README.md sha256:9ea414e3fa38 -->
+<!-- i18n-source: README.md sha256:fe1738cc9a86 -->
