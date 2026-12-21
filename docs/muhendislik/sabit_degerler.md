@@ -205,6 +205,7 @@ o üst paketin sınırı gevşemeden kurulumu bozar; bu yüzden Dependabot yaln�
 |---|---|---|---|---|
 | `coqui-tts-trainer` | 0.3.x | `coqui-tts` 0.27.5: `coqui-tts-trainer<0.4.0` | `requirements/ek_tts_xtts.txt`, XTTS venv kilitleri | `pip check` |
 | `antlr4-python3-runtime` | 4.9.3 | `omegaconf` 2.3: `antlr4-python3-runtime==4.9.*` | `requirements/gpu.txt`, `cpu.txt`, Demucs ekleri | `pip check` |
+| `tokenizers` | 0.22.x | `transformers` 4.57.6: `tokenizers<=0.23.0` (kararlı 0.23.0 yok) | XTTS kilitleri, `cpu.txt`, `gpu.txt` | `pip check`; `transformers` sabiti değişince ve `tokenizers` için güvenlik uyarısı çıkarsa yeniden bakılır (yoksayma güvenlik güncelleme PR'ını da susturur) |
 
 Daha yeni sürümü denemek isteyen için yol, bozmadan:
 
