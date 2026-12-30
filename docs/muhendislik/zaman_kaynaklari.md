@@ -15,7 +15,7 @@ testlerinin tek kaynağı): `src/dublaj_hatti/bolum_20_transkripsiyon/zaman_kayn
 - Tercih edilen kaynak **CTC zorlamalı hizalamadır** (forced alignment; WhisperX 3.8.6 üzerinden wav2vec2, politika
   `ctc_speech_bounded_v2`): ya ortak CTC kutusu ya da WhisperX'in kendi `align()` işlevi. Bkz.
   [kelime_hizalama.md](kelime_hizalama.md) ve [ADR 0005](../adr/0005-ctc-forced-alignment-only-time-source.md).
-- Bir motor kelime zamanını **kendisi** verir ve CTC'ye hiç girmez: `faster-whisper` (yalnız elle seçilince) (§4).
+- İki motor kelime zamanını **kendisi** verir ve CTC'ye hiç girmez: `tinyasr` (§2) ve `faster-whisper` (yalnız elle seçilince, §4).
 - **Hazır altyazı** (YouTube'un otomatik `json3` altyazı izi) yalnız **metin** olarak kullanılır; zamanları yalnız
   hizalama penceresi ipucudur, hiçbir zaman kelime zamanı olmaz (§3).
 - Kelime zamanı hiçbir yerde segment sınırından türetilmez. Yön her zaman kelimeden segmente doğrudur (§6).
@@ -33,7 +33,8 @@ birleşimler: [../tarifler/kombinasyonlar.md](../tarifler/kombinasyonlar.md).
 | Motor | Kelime zamanı nereden gelir | Motor hizalayıcıya ne verir | Ne zaman seçilir |
 |---|---|---|---|
 | [crisperwhisper_turbo_ct2](../motorlar/crisperwhisper_turbo_ct2.md) | ortak CTC kutusu (kendi zamanları yalnız tanı için saklanır) | metin + kendi zamanlarından pencere | `auto`: NVIDIA GPU varsa ve kuruluysa; ya da elle |
-| [faster_whisper_ctc](../motorlar/faster_whisper_ctc.md) | ortak CTC kutusu (Whisper'ın kendi zamanları yalnız tanılama için) | faster-whisper segmentleri | `auto`: GPU ya da CrisperWhisper Turbo yoksa; ya da elle (§2.1) |
+| [tinyasr](../motorlar/tinyasr.md) | motorun kendisi, **CTC yok** | – | CrisperWhisper Turbo kurulu değilse `auto`; ya da elle |
+| [faster_whisper_ctc](../motorlar/faster_whisper_ctc.md) | ortak CTC kutusu (Whisper'ın kendi zamanları yalnız tanılama için) | faster-whisper segmentleri | CrisperWhisper Turbo ve TinyASR kullanılamıyorsa `auto` yedeği; ya da elle (§2.1) |
 | [faster-whisper](../motorlar/faster-whisper.md) | Whisper çapraz dikkat (cross-attention) zamanları (`word_timestamps=True`), **CTC yok** | – | yalnız elle |
 | [whisperx](../motorlar/whisperx.md) | işçinin içinde WhisperX `align()` (wav2vec2 CTC) | ASR segmentleri | elle; ayrıca distil / Parakeet dil yedeğinin hedefi |
 | [parakeet_cpu_align](../motorlar/parakeet_cpu_align.md) | ortak CTC kutusu | belirteç (token) zamanları; ≥ 1,0 sn boşluk yeni pencere açar (80 ms pay) | elle (İngilizce, işlemci) |
@@ -48,7 +49,10 @@ Kod: dağıtıcı `src/dublaj_hatti/bolum_00_omurga/core/dubber.py` içindeki `t
 flowchart TD
     A[transkripsiyon.motor] -->|auto| B{NVIDIA GPU ve<br/>CrisperWhisper Turbo kurulu mu?}
     B -->|evet| T[crisperwhisper_turbo_ct2]
-    B -->|hayır| FC[faster_whisper_ctc]
+    B -->|hayır| TA{TinyASR kullanılabilir ve<br/>dil destekli mi?}
+    TA -->|evet| TY[tinyasr, kendi kelime zamanı]
+    TY --> G
+    TA -->|hayır| FC[faster_whisper_ctc]
     FC --> K{dilin CTC modeli<br/>kurulu mu?}
     K -->|hayır| X4[dur: kurulum adımını söyler]
     K -->|evet| CTC
@@ -78,8 +82,8 @@ kaynakta WhisperX'e geçer; günlüğe yazılır; bkz. [transkripsiyon.md](trans
 
 ### 2.1 `auto` yedeği: faster-whisper metni + CTC (`faster_whisper_ctc`)
 
-- **Kural:** `auto`, NVIDIA GPU'da kuruluysa `crisperwhisper_turbo_ct2`'ye, değilse `faster_whisper_ctc`'ye çözülür
-  (`yapilandirma.stt_secimi_coz`). Elle seçilen `faster-whisper` Whisper'ın kendi kelime zamanını korur, onda hiçbir şey
+- **Kural:** `auto`, NVIDIA GPU'da kuruluysa `crisperwhisper_turbo_ct2`'ye, değilse [`tinyasr`](../motorlar/tinyasr.md)'a
+  çözülür; TinyASR kullanılamıyorsa, dili desteklemiyorsa ya da kısa seste dil tahmini güvenilmezse `faster_whisper_ctc`'ye. Elle seçilen `faster-whisper` Whisper'ın kendi kelime zamanını korur, onda hiçbir şey
   değişmedi. Ayrım mevcut ayarla seçilir: `transkripsiyon.motor` (`faster_whisper_ctc` elle de seçilebilir); yeni anahtar
   eklenmedi.
 - **Bağlantı:** Parakeet ile aynı: faster-whisper eskisi gibi çalışır; segmentleri (metin, başlangıç,

@@ -22,7 +22,7 @@ empezando por la voz por defecto. Después instala, hace un doblaje de muestra y
 pasos, explicaciones sencillas y problemas frecuentes (en inglés):
 **[docs/getting-started.md](docs/getting-started.md)**.
 
-**Resumen de licencias:** código Apache-2.0. Modelos por defecto: voz Supertonic 3 con OpenRAIL-M (restricciones de uso, se acepta una vez); Opus-MT y el modelo de tiempo por palabra para turco con CC BY 4.0 (atribución, NOTICE); compilación de FFmpeg GPL-3.0 (programa aparte). Solo no comercial y desactivados por defecto: CrisperWhisper 2.0, XTTS-v2, modelos de tiempo por palabra de WhisperX para fr / de / es / it. Este repositorio no contiene pesos de modelos ([THIRD_PARTY.md](THIRD_PARTY.md)).
+**Resumen de licencias:** código Apache-2.0. Modelos por defecto: voz Supertonic 3 con OpenRAIL-M (restricciones de uso, se acepta una vez); Opus-MT y el modelo de tiempo por palabra para turco con CC BY 4.0 (atribución, NOTICE); TinyASR (Apache-2.0); compilación de FFmpeg GPL-3.0 (programa aparte). Solo no comercial y desactivados por defecto: CrisperWhisper 2.0, XTTS-v2, modelos de tiempo por palabra de WhisperX para fr / de / es / it. Este repositorio no contiene pesos de modelos ([THIRD_PARTY.md](THIRD_PARTY.md)).
 
 ## Instalación rápida
 
@@ -49,7 +49,7 @@ Los resultados van a `cikti/<video>_<time>/`: `dubbed_tr.mp4` (con la etiqueta `
 ## Cómo funciona
 
 1. **Audio:** FFmpeg extrae el sonido; Demucs opcional (MIT) separa la voz del fondo.
-2. **Voz a texto:** faster-whisper large-v3-turbo (MIT) más tiempos por palabra con wav2vec2 CTC (inglés MIT, turco CC BY 4.0); opcional CrisperWhisper 2.0 (no comercial) y otros motores.
+2. **Voz a texto:** de forma predeterminada TinyASR (Telegram, Apache-2.0; se ejecuta en la CPU y da él mismo los tiempos por palabra) (si su biblioteca se puede instalar); si instaló CrisperWhisper 2.0 (no comercial), se usa ese en su lugar; faster-whisper large-v3-turbo (MIT) más tiempos por palabra con wav2vec2 CTC (inglés MIT, turco CC BY 4.0) cuando TinyASR no se puede usar o no cubre el idioma; hay también otros motores. El modelo de idioma de TinyASR se descarga cuando un trabajo lo necesita (dirección fija, sha256, se muestran nombre y tamaño).
 3. **Hablantes:** 3D-Speaker CAM++ (Apache-2.0) y un clasificador de género (Apache-2.0) eligen una voz sintética por hablante.
 4. **Traducción:** Codex CLI o Claude Code CLI si están instalados y con sesión iniciada; si no, Opus-MT local de inglés a turco (CC BY 4.0); backends por API opcionales.
 5. **Voz y tiempo:** Supertonic 3 (OpenRAIL-M) por defecto, VoxCPM2 (Apache-2.0) o XTTS-v2 (no comercial) opcionales; cada frase se acelera como mucho 1,25× hacia la duración del segmento original y el vídeo se reajusta para el resto, así que el doblaje puede durar más que el original.
@@ -68,7 +68,7 @@ Máquina de referencia: GPU Pascal de 4 GB, Windows 10; método y todas las fila
 
 ## Límites
 
-- Sin CrisperWhisper (motor opcional 13), faster-whisper puede saltarse habla o inventar texto en chino y japonés (visto: se saltaron los primeros ≈ 10 s de un clip en chino; unos gritos se convirtieron en una larga línea "ああ…").
+- TinyASR puede saltarse palabras en habla superpuesta o muy rápida y no escribe muletillas ni repeticiones. Cuando se usa faster-whisper (porque usted lo elige o porque `auto` recurre a él), puede saltarse habla o inventar texto en chino y japonés (visto: se saltaron los primeros ≈ 10 s de un clip en chino; unos gritos se convirtieron en una larga línea "ああ…").
 - La CI solo prueba la CPU; la ruta GPU se ejecutó a mano en una tarjeta Pascal de 4 GB. No se probaron tarjetas nuevas (RTX 50), Linux ni macOS; las bibliotecas GPU instaladas incluyen kernels de Pascal a RTX 50 y Maxwell usa el perfil CPU ([GPU runtime matrix](docs/installation.md#1-system-requirements)).
 - El traductor sin conexión solo traduce de inglés a turco; otros pares necesitan Codex / Claude Code CLI o un backend por API.
 - Tiempo por palabra para idiomas de origen distintos de inglés y turco: japonés y chino con `scripts/kur.ps1 -Adim hizalama-diller`, el resto tras una ejecución con `DUBLAJ_CEVRIMICI=1`.
@@ -134,4 +134,4 @@ Privacidad (qué se queda en local, qué recibe un servicio en la nube): PRIVACY
 > This translation may lag; English is authoritative. Esta traducción puede ir con retraso; la versión inglesa es la que
 > vale. Fuente: README.md (marca de sincronización abajo). Traducción automática (Claude); se agradecen PR de corrección.
 
-<!-- i18n-source: README.md sha256:fe1738cc9a86 -->
+<!-- i18n-source: README.md sha256:b9d9d039f463 -->

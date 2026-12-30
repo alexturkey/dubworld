@@ -109,6 +109,8 @@ eşleşmelidir; başta dolgu yok. Zaman aşımı `max(120, 90 + minutes × 8)` s
   tanımadan önce 1,0 s sessizlik; tam olarak bir kez çıkarılır.
 - **Motor başına VAD:** faster-whisper (distil olmayan) Silero 0.5 / 500 ms / pad 300 ms; distil kapalı; WhisperX
   pyannote CPU'da; Parakeet yalnız 399 s üstünde kesim noktası önermek için; CrisperWhisper Silero CPU'da.
+- **TinyASR sırası:** `transkripsiyon.kaynak_dil` → desteklenen platform dili → sesten tanıma. TinyASR'ı `auto` seçtiyse
+  ve kısa seste tahmin güvenilmezse onun yerine faster-whisper kullanılır ([tinyasr.md](../motorlar/tinyasr.md)).
 - **Dil algılama sırası:** platform/kullanıcı dili → yapılandırılmış dil → motorun otomatik algılaması. Distil (yalnız
   İngilizce) kapısı: `auto` ile 3 VAD segmentinde algıla; distil yalnız dil `en` ve P(en) ≥ 0.90 ise kalır,
   değilse WhisperX turbo fp32'ye geçer (günlüğe yazılır). Ölçüldü: P(en)=0.995 olan İngilizce distil'de kaldı; bir Endonezce klip (P(en)=0.767) geçti ve

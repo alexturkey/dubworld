@@ -142,7 +142,7 @@ def test_indirme_manifest_boyutunu_asinca_durur(tmp_path, monkeypatch):
     with pytest.raises(SystemExit, match="boyutu"):
         modelleri_indir.indir(kayit, tmp_path)
     assert acilan == [1]  # yeniden denenmez
-    assert not list((tmp_path / "runtime_assets").glob("*"))  # .part kalmaz
+    assert not [p for p in (tmp_path / "runtime_assets").glob("*") if p.suffix != ".kilit"]  # .part kalmaz
 
 
 def test_indirme_dogru_boyutta_tamamlanir(tmp_path, monkeypatch):

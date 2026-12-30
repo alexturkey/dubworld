@@ -120,9 +120,10 @@ gibidir. Her adım başarıda bir işaret satırı yazar.
 | 1 | `uv` | evet | uv 0.13.5'i (sha256 sabit ZIP) `runtime_assets/araclar/uv` altına indirir | ağ | `UV_OK` |
 | 2 | `python` | evet | `uv python install 3.11.14 --no-bin` ile `runtime_assets/python` altına kurar | 1 | `PYTHON_OK` |
 | 3 | `paketler` | evet | profili algılar, `.venv`'i kurar, `requirements/gpu.txt` ya da `cpu.txt`'yi `--require-hashes` ile, ardından bu paketi `--no-deps -e .` ile kurar (`dubla`, `dubla-gui`, `dubla-web`, `dubla-telegram` komutları) | 2 | `PAKETLER_OK` |
-| 4 | `modeller` | evet | `scripts/modelleri_indir.py --adim supertonic,ceviri,stt,hizalama,konusmaci,ffmpeg` (bölüm 6) | 3 | `MODELLER_OK` |
+| 4 | `modeller` | evet | `scripts/modelleri_indir.py --adim supertonic,ceviri,stt,hizalama,konusmaci,ffmpeg`, ardından `--adim tinyasr` (kütüphane ve algılama dosyaları; şimdi inemezse kurulum sürer) (bölüm 6) | 3 | `MODELLER_OK` |
 | 5 | `demucs`, `youtube`, `parakeet` | hayır | `.venv`'e hash'li ekler (`requirements/ek_<ad>.txt`; işlemci profilinde varsa `ek_<ad>_cpu.txt`); `demucs` `htdemucs` ağırlığını da indirir (≈ 84 MB, sha256), `parakeet` modelini | 3 | `<AD>_OK` |
 | 5b | `hizalama-diller` | hayır | Japonca ve Çince kaynaklar için CTC kelime zamanı modelleri (`modelleri_indir.py --adim hizalama-diller`, ≈ 2,5 GB, Apache-2.0) | 3 | `HIZALAMA-DILLER_OK` |
+| 5c | `tinyasr` | hayır | TinyASR kütüphanesi ve algılama dosyaları, tek başına (4. adım zaten indirir; `modelleri_indir.py --adim tinyasr`; sabit adres, sha256, boyut) | 3 | `TINYASR_OK` |
 | 6 | `akilli-kare`, `galeri`, `telegram` | hayır | `.venv`'e `requirements/ek_<ad>.txt`'den ekler (hash'li) | 3 | `<AD>_OK` |
 | 6b | `telegram-sunucu` | hayır | 2000 MB'a kadar teslim için yerel Telegram Bot API sunucusu (`dubla-telegram sunucu kur`: Docker kuruluysa Docker, yoksa resmî kaynağın derlemesi, Windows'ta WSL içinde); `.env`'de `TELEGRAM_API_ID` / `TELEGRAM_API_HASH` gerekir ([tarif](tarifler/telegram_buyuk_dosya.md)); `telegram` adımını da çalıştırır | 6, Docker ya da WSL | `TELEGRAM_SUNUCU_OK` |
 | 7 | `tts-xtts` | hayır | XTTS v2 için ayrı ortam (bölüm 5); `-TicariOlmayanKabul` ister | 3 | `XTTS_OK` |
@@ -141,7 +142,7 @@ bağımlılıkları ana kilitle bir arada bulunamaz. Ana hat tek ortamla çalı�
 
 | Ortam | Yer | Python | Kilit / sabit | Kullanan | Neden ayrı | Boyut | Kuran |
 |---|---|---|---|---|---|---|---|
-| **Ana** | `.venv/` | 3.11.14 (uv) | `requirements/gpu.txt` ya da `cpu.txt` (hash), ekler `requirements/ek_*.txt` | CLI, GUI, web, Telegram botu, faster-whisper, WhisperX, CTC kelime hizalama, Opus-MT, Supertonic, 3D-Speaker, cinsiyet sınıflandırıcı, Demucs, Parakeet, yt-dlp, gallery-dl, OpenCV | – (taban) | GPU'da ≈ 7,8 GB, işlemcide ≈ 3,8 GB | `-Adim paketler` |
+| **Ana** | `.venv/` | 3.11.14 (uv) | `requirements/gpu.txt` ya da `cpu.txt` (hash), ekler `requirements/ek_*.txt` | CLI, GUI, web, Telegram botu, TinyASR (ayrı süreç), faster-whisper, WhisperX, CTC kelime hizalama, Opus-MT, Supertonic, 3D-Speaker, cinsiyet sınıflandırıcı, Demucs, Parakeet, yt-dlp, gallery-dl, OpenCV | – (taban) | GPU'da ≈ 7,8 GB, işlemcide ≈ 3,8 GB | `-Adim paketler` |
 | **XTTS v2** | `runtime_assets/tts_motorlari/xtts/venv/` | 3.11.14 (uv) | `requirements/xtts_venv_gpu.txt` / `xtts_venv_cpu.txt` (hash, PyTorch dahil) | `ses.motor = xtts` (`.env`'e yazılan `DUBLAJ_XTTS_PYTHON` üzerinden alt süreç) | `coqui-tts`'i ve ≈ 80 paketlik bağımlılık ağacını, ayrıca ticari olmayan motoru kilitli ana ortamın dışında tutar | ölçülmedi | `-Adim tts-xtts -TicariOlmayanKabul` |
 | **CrisperWhisper Turbo çalışma ortamı (WSL)** | `runtime_assets/transkripsiyon_motorlari/crisperwhisper_turbo_ct2/.venv_wsl_ct2/` (WSL2 içinde Linux venv) | 3.12 (Ubuntu 24.04 sistem Python'u) | `src/dublaj_hatti/bolum_20_transkripsiyon/crisperwhisper_turbo_ct2_motoru/requirements/requirements_wsl_ct2.lock.txt` (sabit sürüm, hash yok; `pip check` geçmeli) | `transkripsiyon.motor = crisperwhisper_turbo_ct2` | CTranslate2 çatalı `ctranslate2-crisperwhisper` yalnız Linux tekerleği yayımlar; CUDA pip `nvidia-cublas-cu12` 12.9'dan gelir | ≈ 1 GB (tahmin) | `-Adim crisper` |
 | **CrisperWhisper dönüşüm ortamı (WSL)** | `runtime_assets/transkripsiyon_motorlari/stt_repo/.venv/` | Ubuntu Python'u (kardeş repoya göre 3.10–3.12) | kardeş STT reposunun `requirements.txt`'si + PyTorch cu126 | modelin bir kerelik indirilmesi ve CTranslate2'ye dönüştürülmesi; çalışma anında kullanılmaz | dönüşüm PyTorch + Transformers ister; Linux cu128 tekerleklerinde Pascal çekirdeği olmadığından cu126 kullanılır | ≈ 3 GB + model 3,2 GB | `-Adim crisper` (kardeş kurulum betiği) |
@@ -165,7 +166,7 @@ dokunmadan tek başına kaldırılabilir.
   kaynak). `python scripts/modelleri_indir.py --liste` listeyi yazar. Repoda hiçbir ağırlık yoktur.
 - **Varsayılan adımlar:** `supertonic` (≈ 0,40 GB), `ceviri` Opus-MT en→tr (≈ 0,47 GB), `stt` faster-whisper
   large-v3-turbo (≈ 1,62 GB), `hizalama` wav2vec2 CTC en + tr (≈ 1,64 GB), `konusmaci` 3D-Speaker + cinsiyet
-  sınıflandırıcı (≈ 1,29 GB), `ffmpeg` (≈ 0,12 GB ZIP). İsteğe bağlı: `parakeet`, `crisper` (yalnız yapılandırma
+  sınıflandırıcı (≈ 1,29 GB), `ffmpeg` (≈ 0,12 GB ZIP), `tinyasr` kütüphanesi ve algılama dosyaları (yaklaşık 8 MB). İsteğe bağlı: `parakeet`, `crisper` (yalnız yapılandırma
   dosyası; ağırlık kardeş repo üzerinden gelir).
 - **Nereye:** `runtime_assets/model_cache/` (çevrimdışı çözüm için `refs/main` yazılmış Hugging Face önbellek düzeni),
   `runtime_assets/tts_motorlari/`, `runtime_assets/ffmpeg/`, `runtime_assets/indirilen/`. İndirici
@@ -174,9 +175,16 @@ dokunmadan tek başına kaldırılabilir.
   `<ad>.part` olarak iner, boyut ve sha256 denetlenir, sonra yerine taşınır. Uyuşmazlıkta yarım dosya silinir ve
   beklenen ile gelen özet yazılarak durulur. Doğru olan mevcut dosya atlanır.
 - **Çalışma anında çevrimdışı:** CLI `HF_HUB_OFFLINE=1` ayarlar, `HF_HOME` / `TORCH_HOME`'u
-  `runtime_assets/model_cache`'e yöneltir; iş sırasında hiçbir şey inmez. `DUBLAJ_CEVRIMICI=1` çalışma anı indirmesine
+  `runtime_assets/model_cache`'e yöneltir; iş sırasında tek istisna dışında hiçbir şey inmez: TinyASR dosyaları (aşağıda).
+  `DUBLAJ_CEVRIMICI=1` çalışma anı indirmesine
   izin verir (yalnız modeli manifestte olmayan motorlar için gerekir). Demucs ağırlığı ya da CTC modeli eksikse iş o aşama
   başlamadan, mesajda kurulum adımıyla durur (kaynak dil otomatikse dil tespitinden hemen sonra, yazıya dökmeden önce).
+- **TinyASR (CrisperWhisper Turbo kurulu değilse ve kütüphanesi kurulabiliyorsa varsayılan konuşmadan metne motoru):** kurulum yalnız kütüphaneyi ve
+  konuşma ile dil algılama dosyalarını indirir. Dil modeli (dil grubu başına yaklaşık 31–40 MB) iş gerektirdiğinde,
+  sabit adresten, sha256 ve boyut denetimiyle iner; adı ve boyutu ekrana yazılır. İnternetsiz kullanım için önceden:
+  `dubla tinyasr-indir --dil tr,en` (ya da `--hepsi`, yaklaşık 1,2 GB). Dosya alınamazsa `auto` uyarıyla
+  faster-whisper + CTC'ye geçer; elle seçilmiş `tinyasr` komutu söyleyerek durur.
+  Ayrıntı: [motorlar/tinyasr.md](motorlar/tinyasr.md).
 - **Ağsız makine (denenmedi):** bağlantılı bir makinede aynı mutlak yola kurulur, ardından repo klasörünün tamamı
   kopyalanır. Ortam mutlak yol saklar (`.venv/pyvenv.cfg`); farklı yolda `-Adim python,paketler` yeniden çalıştırılır,
   bu da ağ olmadan tekerlek önbelleğini (`runtime_assets/onbellek/uv`) ve `UV_OFFLINE=1`'i gerektirir.
@@ -189,6 +197,7 @@ dokunmadan tek başına kaldırılabilir.
 | `hizalama-diller` | Japonca ve Çince kaynaklar için wav2vec2 CTC modelleri (diğer kaynak diller: `DUBLAJ_CEVRIMICI=1`; WhisperX'in fr/de/es/it varsayılanları CC BY-NC 4.0) | `runtime_assets/model_cache/huggingface/` | Apache-2.0 | – |
 | `youtube` | yt-dlp (bağlantı girişi) | `.venv` | Unlicense; yalnız sahibi olunan ya da indirme izni olan içerik (ETHICS.md) | – |
 | `parakeet` | sherpa-onnx + Parakeet Unified EN 0.6B INT8 (İngilizce, işlemci) | `.venv`, `runtime_assets/model_cache/` | NVIDIA Open Model License (şartlı ticari kullanım) | – |
+| `tinyasr` | TinyASR konuşma tanıma (işlemci): kütüphane + konuşma ve dil algılama dosyaları (yaklaşık 8 MB); dil modelleri iş gerektirdiğinde ya da `dubla tinyasr-indir` ile iner | `runtime_assets/model_cache/tinyasr/` | Apache-2.0 (kod ve ağırlık) | – |
 | `akilli-kare` | OpenCV headless (`video.akilli_kare`) | `.venv` | Apache-2.0 | – |
 | `galeri` | gallery-dl (yalnız ayrı süreç olarak çağrılır) | `.venv` | GPL-2.0-only; içe aktarılmaz | – |
 | `telegram` | python-telegram-bot (uzaktan kumanda botu, belirteç yalnız `.env`'de) | `.venv` | LGPL-3.0-only, değiştirilmeden kütüphane olarak | – |
@@ -198,7 +207,7 @@ dokunmadan tek başına kaldırılabilir.
 | `voxcpm2` | sabit commit'le kardeş TTS reposu ve kurulum betiği (model, CUDA 12.8 çalışma DLL'leri, hazır motor, Python paketleri) | `runtime_assets/tts_motorlari/voxcpm2/` | THIRD_PARTY.md'ye göre | – |
 | `tts-ema` | EMA Lightning 1.1.0 + normalizer-tr, sabit ağırlık, yerelde dışa aktarılan ONNX (`ses.motor = ema_lightning`) | `.venv`, `runtime_assets/tts_motorlari/ema_lightning/` | Apache-2.0 (kod ve ağırlık); tek sentetik ses, YZ etiketi kalır | – |
 
-**Sonda tek soru (CrisperWhisper Turbo).** `kur.cmd` / `kur.ps1` varsayılan adımlarla, etkileşimli bir pencerede çalışır, makinede NVIDIA kartı ve WSL2 varsa `kontrol` adımından sonra tek bir soru sorar: CrisperWhisper Turbo ticari olmayan lisansla kurulsun mu? [E/h]. Sorudan önce lisans özeti ve boyut (≈ 7 GB) yazılır. E derseniz `crisper` adımı `-TicariOlmayanKabul` verilmiş gibi çalışır; H derseniz (ya da Enter) faster-whisper kullanılır. `-Adim` ile adım verildiğinde, CI'da, `-NonInteractive` ile ya da giriş yönlendirildiğinde hiç sorulmaz; Turbo zaten kuruluysa da sorulmaz.
+**Sonda tek soru (CrisperWhisper Turbo).** `kur.cmd` / `kur.ps1` varsayılan adımlarla, etkileşimli bir pencerede çalışır, makinede NVIDIA kartı ve WSL2 varsa `kontrol` adımından sonra tek bir soru sorar: CrisperWhisper Turbo ticari olmayan lisansla kurulsun mu? [E/h]. Sorudan önce lisans özeti ve boyut (≈ 7 GB) yazılır. E derseniz `crisper` adımı `-TicariOlmayanKabul` verilmiş gibi çalışır; H derseniz (ya da Enter) kütüphanesi kurulabiliyorsa TinyASR, kurulamıyorsa faster-whisper kullanılır. `-Adim` ile adım verildiğinde, CI'da, `-NonInteractive` ile ya da giriş yönlendirildiğinde hiç sorulmaz; Turbo zaten kuruluysa da sorulmaz.
 
 Başka repo kullanan adımların ön koşulları:
 

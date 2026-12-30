@@ -13,7 +13,7 @@ this page and its tests): `src/dublaj_hatti/bolum_20_transkripsiyon/zaman_kaynak
 - The preferred source is **CTC forced alignment** (wav2vec2 via WhisperX 3.8.6, policy `ctc_speech_bounded_v2`):
   either the shared CTC box or WhisperX's own `align()`. See [word_alignment.md](word_alignment.md) and
   [ADR 0005](../adr/0005-ctc-forced-alignment-only-time-source.md).
-- One engine keeps its **own** word times and never enters CTC: `faster-whisper` (explicit choice only) (§4).
+- Two engines keep their **own** word times and never enter CTC: `tinyasr` (§2) and `faster-whisper` (explicit choice only, §4).
 - A **ready-made subtitle** (the YouTube automatic `json3` caption track) is used only as **text**; its times are only
   hints for the alignment windows and never become word times (§3).
 - Times are never derived from segment boundaries. The direction is always words → segments (§6).
@@ -31,7 +31,8 @@ Which combinations are allowed: [../tarifler/kombinasyonlar.md](../tarifler/komb
 | Engine | Word times come from | What the engine gives the aligner | When it is selected |
 |---|---|---|---|
 | [crisperwhisper_turbo_ct2](../motorlar/crisperwhisper_turbo_ct2.md) | shared CTC box (native times kept for diagnostics only) | text + native-time windows | `auto` on an NVIDIA GPU when installed; or explicitly |
-| [faster_whisper_ctc](../motorlar/faster_whisper_ctc.md) | shared CTC box (Whisper's own times kept for diagnostics only) | faster-whisper segments | `auto` without GPU or without CrisperWhisper Turbo; or explicitly (§2.1) |
+| [tinyasr](../motorlar/tinyasr.md) | the engine itself, **no CTC** | – | `auto` when CrisperWhisper Turbo is not installed; or explicitly |
+| [faster_whisper_ctc](../motorlar/faster_whisper_ctc.md) | shared CTC box (Whisper's own times kept for diagnostics only) | faster-whisper segments | `auto` fallback when CrisperWhisper Turbo and TinyASR cannot be used; or explicitly (§2.1) |
 | [faster-whisper](../motorlar/faster-whisper.md) | Whisper cross-attention timestamps (`word_timestamps=True`), **no CTC** | – | explicitly only |
 | [whisperx](../motorlar/whisperx.md) | WhisperX `align()` (wav2vec2 CTC) inside its worker | ASR segments | explicitly; also the target of the distil / Parakeet language fallback |
 | [parakeet_cpu_align](../motorlar/parakeet_cpu_align.md) | shared CTC box | token times; a gap ≥ 1.0 s starts a new window (80 ms pad) | explicitly (English, CPU) |
@@ -46,7 +47,10 @@ Code: the dispatcher is `transcribe_and_align()` in `src/dublaj_hatti/bolum_00_o
 flowchart TD
     A[transkripsiyon.motor] -->|auto| B{NVIDIA GPU and<br/>CrisperWhisper Turbo installed?}
     B -->|yes| T[crisperwhisper_turbo_ct2]
-    B -->|no| FC[faster_whisper_ctc]
+    B -->|no| TA{TinyASR usable and<br/>language covered?}
+    TA -->|yes| TY[tinyasr, own word times]
+    TY --> G
+    TA -->|no| FC[faster_whisper_ctc]
     FC --> K{CTC model for<br/>the language installed?}
     K -->|no| X4[stop: names the install step]
     K -->|yes| CTC
@@ -77,7 +81,8 @@ non-English source; logged; see [transcription.md](transcription.md) §9).
 ### 2.1 `auto` fallback: faster-whisper text + CTC (`faster_whisper_ctc`)
 
 - **Rule:** `auto` resolves to `crisperwhisper_turbo_ct2` on an NVIDIA GPU when it is installed, otherwise to
-  `faster_whisper_ctc` (`yapilandirma.stt_secimi_coz`). An explicitly chosen `faster-whisper` keeps Whisper's own word
+  [`tinyasr`](../motorlar/tinyasr.md), and to `faster_whisper_ctc` when TinyASR cannot be used, does not cover the
+  language, or the language guess on short speech is unsure. An explicitly chosen `faster-whisper` keeps Whisper's own word
   times; nothing else changes for it. The split is selectable through the existing setting `transkripsiyon.motor`
   (`faster_whisper_ctc` can also be chosen explicitly); no extra key was added.
 - **Binding:** the same as Parakeet: faster-whisper runs as before; its segments (text, start, end)

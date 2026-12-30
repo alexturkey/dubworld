@@ -92,6 +92,13 @@ def _parakeet() -> bool:
 PARAKEET_MODEL_DOSYALARI = ("encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt")
 
 
+def _tinyasr() -> bool:
+    """Kütüphane indirilebilir (64 bit Windows, sha256 yayımlı) ya da DUBLAJ_TINYASR_DLL; dosyalar ilk işte iner."""
+    from dublaj_hatti.bolum_00_omurga.runtime.tinyasr_runtime import kullanilabilir
+
+    return kullanilabilir()
+
+
 def _faster_whisper_ctc() -> bool:
     """faster-whisper + CTC kutusunun Python'u (WhisperX) + sabit CTC modelleri en/tr (kur.ps1 -Adim modeller)."""
     if importlib.util.find_spec("faster_whisper") is None:
@@ -214,6 +221,14 @@ def voxcpm2_varsayilan_havuz(dil: str) -> tuple[list[str], list[str]]:
     return [], []
 
 
+# TinyASR: scripts/modeller.json adım `tinyasr-dil` `diller` alanları (test eşitliği denetler)
+TINYASR_DILLERI = frozenset(
+    "af am ar as az ba be bg bn bs cs da de el en es et fa fi fr gu he hi hr hu hy id is it ja ka kk km kn ko ku ky "
+    "lo lt lv mk ml mn mr ms my nl no or pa pl pt ro ru si sk sl sq sr sv ta te tg th tk tr tt uk ur uz vi yue zh"
+    .split()
+)
+
+
 SUPERTONIC_SESLER = tuple(f"F{i}" for i in range(1, 6)) + tuple(f"M{i}" for i in range(1, 6))
 YALNIZ_INGILIZCE = frozenset({"en"})
 
@@ -226,7 +241,7 @@ _HAM_MOTORLAR: tuple[Motor, ...] = (
     Motor("stt", "faster_whisper_ctc", "faster-whisper + CTC hizalama (önerilen akışın yedeği)",
           "MIT (faster-whisper); hizalama: tr CC-BY-4.0 (atıf), en MIT (fairseq) (THIRD_PARTY.md)", "evet",
           "https://github.com/SYSTRAN/faster-whisper", "varsayılan (modeller: stt + hizalama)", "gpu+cpu",
-          _faster_whisper_ctc, "transkripsiyon.motor=auto CrisperWhisper kullanamazsa bunu seçer."),
+          _faster_whisper_ctc, "transkripsiyon.motor=auto'nun yedeği: CrisperWhisper ve TinyASR kullanılamazsa."),
     Motor("stt", "whisperx", "WhisperX (faster-whisper + wav2vec2 hizalama)",
           "BSD-2-Clause (kod); modeller MIT / CC-BY-4.0", "evet",
           "https://github.com/m-bain/whisperX", "varsayılan (paketler)", "gpu+cpu", _modul("whisperx")),
@@ -237,6 +252,9 @@ _HAM_MOTORLAR: tuple[Motor, ...] = (
     Motor("stt", "parakeet_cpu_align", "Parakeet (sherpa-onnx, yalnız İngilizce) + CTC hizalama",
           "NVIDIA Open Model License (ağırlık); sherpa-onnx Apache-2.0", "şartlı", "https://github.com/k2-fsa/sherpa-onnx",
           "parakeet (paket + model)", "cpu", _parakeet),
+    Motor("stt", "tinyasr", "TinyASR (Telegram Zipformer INT4, işlemci)", "Apache-2.0 (kod ve ağırlık)", "evet",
+          "https://github.com/dkaraush/tinyasr", "tinyasr (ya da ilk işte kendiliğinden iner)", "cpu", _tinyasr,
+          "transkripsiyon.motor=auto CrisperWhisper yoksa bunu seçer; yalnız gereken dil modeli iner; 64 bit Windows."),
     Motor("stt", "youtube_translate", "YouTube json3 altyazı metni + CTC kelime hizalama",
           "kod: yt-dlp Unlicense; metin: videonun otomatik altyazısı (YouTube şartları); hizalama ağırlığı CTC ile aynı",
           "hizmet şartları", "https://github.com/yt-dlp/yt-dlp", "youtube (pip install .[youtube])", "gpu+cpu",
@@ -339,6 +357,9 @@ _DONANIM_DIL: dict[str, dict] = {
                                      dil_notu="Whisper dilleri; gerçek seste denenen tr, en, ja"),
     "parakeet_cpu_align": dict(vram_mb=0, cpu="iyi", kanit="ölçüldü", diller=YALNIZ_INGILIZCE,
                                bellek="işlemci int8 ~1,9 GB RAM; 96,9 sn ses 11,9 sn, 8 iş parçacığı (ölçüldü)"),
+    "tinyasr": dict(vram_mb=0, cpu="iyi", kanit="ölçüldü", diller=TINYASR_DILLERI,
+                    bellek="yalnız işlemci, 4 iş parçacığı; 797 sn ses 18 sn (i7-7700HQ; ölçüldü); dil modeli "
+                           "başına ~31-40 MB indirme"),
     "youtube_translate": dict(vram_mb=2400, cpu="yavaş", kanit="ölçüldü",
                               bellek="yalnız CTC hizalama: GPU 1,65-2,4 GB VRAM; işlemcide 3,5 dk ses ~10 dk (ölçüldü)",
                               dil_notu="videonun altyazı izi; CTC hizalama modeli olan diller"),
@@ -395,6 +416,9 @@ _BILGI: dict[str, tuple[bool, str, str, str, str]] = {
     "parakeet_cpu_align": (True, "CPU (about 1.9 GB RAM)", "English only",
                            "İngilizce için ölçülmüş en hızlı CPU yolu (96,9 sn ses 11,9 sn).",
                            "The fastest measured CPU path for English (96.9 s of audio in 11.9 s)."),
+    "tinyasr": (True, "CPU (64-bit Windows)", "73 languages",
+                "Ekran kartı istemeyen hızlı tanıma; yalnız gereken dil modeli iner.",
+                "Fast recognition without a graphics card; only the language model you need is downloaded."),
     "youtube_translate": (True, "CPU or NVIDIA GPU (alignment only)", "Languages of the video's subtitle track",
                           "Videonun altyazı metnini kullanır, ses tanıma yapmaz.",
                           "Uses the video's subtitle text, no speech recognition."),
@@ -419,6 +443,7 @@ KURULUM_KOMUTLARI: dict[str, str] = {
     "whisperx": "scripts/kur.ps1",
     "crisperwhisper_turbo_ct2": "scripts/kur.ps1 -Adim crisper -TicariOlmayanKabul",
     "parakeet_cpu_align": "scripts/kur.ps1 -Adim parakeet",
+    "tinyasr": "scripts/kur.ps1 -Adim tinyasr",
     "youtube_translate": "scripts/kur.ps1 -Adim youtube",
     "supertonic": "scripts/kur.ps1",
     "voxcpm2": "scripts/kur.ps1 -Adim voxcpm2",

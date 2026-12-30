@@ -3,8 +3,8 @@
 [Türkçe](#türkçe) · registry row: `src/dublaj_hatti/kayit.py` (`dubla kontrol` shows whether it is installed)
 
 **What it does:** Text from faster-whisper (Whisper large-v3-turbo, CTranslate2); word times from the shared wav2vec2
-CTC alignment box. This is what `transkripsiyon.motor = auto` uses when CrisperWhisper Turbo cannot run (no NVIDIA GPU,
-or not installed).
+CTC alignment box. `transkripsiyon.motor = auto` falls back to this when CrisperWhisper Turbo is not installed and
+[TinyASR](tinyasr.md) cannot be used (files unavailable, unsupported language, or unsure language on short speech).
 
 | | |
 |---|---|
@@ -62,8 +62,8 @@ or not installed).
 Kayıt satırı: `src/dublaj_hatti/kayit.py` (kurulu olup olmadığını `dubla kontrol` gösterir)
 
 **Ne yapar:** Metin faster-whisper'dan (Whisper large-v3-turbo, CTranslate2); kelime zamanları ortak wav2vec2
-CTC hizalama kutusundan. CrisperWhisper Turbo çalışamadığında (NVIDIA GPU yok ya da kurulu değil)
-`transkripsiyon.motor = auto` bunu kullanır.
+CTC hizalama kutusundan. CrisperWhisper Turbo kurulu değilken [TinyASR](tinyasr.md) kullanılamıyorsa (dosya alınamadı, dil
+desteklenmiyor ya da kısa seste dil belirsiz) `transkripsiyon.motor = auto` buna geçer.
 
 | | |
 |---|---|

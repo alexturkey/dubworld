@@ -21,6 +21,9 @@ engine segment that contained 10.2 s of gaps, or a 40 ms word that would have sl
 ## Known exceptions
 - `faster-whisper` chosen explicitly keeps Whisper's own word times (a deliberate speed/compatibility choice). `auto`
   never resolves to it: its permissive fallback is `faster_whisper_ctc` (same recogniser, shared CTC box).
+- `tinyasr` (the default without CrisperWhisper Turbo, [ADR 0017](0017-defaults-and-licence-gate.md)) gives word times
+  itself: no CTC alignment is added on the source side. The times are checked (every word timed, ordered, inside the
+  audio), and the CTC box is still used on the generated side.
 - Generated-side alignment applies to Supertonic candidates and the final dub; VoxCPM2 and XTTS output is placed by
   its measured duration and aligned for subtitles only when subtitles are requested.
 

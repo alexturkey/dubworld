@@ -37,7 +37,7 @@ Run in PowerShell. Nothing here is a question for the user.
 | Windows 10/11, 64-bit | `[Environment]::Is64BitOperatingSystem; (Get-CimInstance Win32_OperatingSystem).Caption` | `True` and a Windows 10 or 11 name | Linux / macOS have no installer and are not tested: tell the user; follow `docs/installation.md` section 11 only if they still want to try |
 | Disk space | `[math]::Floor((Get-Item .).PSDrive.Free / 1GB)` run in the install folder (for a new folder: its parent, for example `C:\`) | ≥ 22 with an NVIDIA GPU, ≥ 14 without (the same thresholds `kur.ps1` warns at) | tell the user how many GB to free, or install on another drive |
 | Hardware profile | `nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader` | one line = GPU profile; an error = CPU profile | nothing to do: `kur.ps1` makes the same decision. Never ask the user which profile |
-| Internet | `Test-NetConnection huggingface.co -Port 443 -InformationLevel Quiet` | `True` | needed only during install; ask the user to connect |
+| Internet | `Test-NetConnection huggingface.co -Port 443 -InformationLevel Quiet` | `True` | needed during install, and later when a TinyASR language model is needed for the first time (`dubla tinyasr-indir` fetches it in advance); ask the user to connect |
 | git | `git --version` | a version | not needed: use the ZIP route in step 1 |
 
 ## 1. Get the code
@@ -77,15 +77,16 @@ License classes: **commercial OK** (permissive license), **attribution** (allowe
 
 | Part | What it does | `-Adim` step | Disk | Time | License |
 |---|---|---|---|---|---|
-| Base (always) | speech-to-text (faster-whisper large-v3-turbo + CTC word times en, tr), offline English→Turkish translation (Opus-MT), the default voice Supertonic 3, speaker and gender detection, FFmpeg | default steps | start with 22 GB free (GPU) / 14 GB (CPU); measured use ≈ 14.6 GB (GPU) | ≈ 44 min GPU, ≈ 38 min CPU, measured | Supertonic: **conditions** (OpenRAIL-M); Opus-MT and the tr CTC model: **attribution** (CC BY 4.0); the rest commercial OK |
+| Base (always) | speech-to-text (TinyASR by default when its library can be installed; faster-whisper large-v3-turbo + CTC word times en, tr as fallback), offline English→Turkish translation (Opus-MT), the default voice Supertonic 3, speaker and gender detection, FFmpeg | default steps | start with 22 GB free (GPU) / 14 GB (CPU); measured use ≈ 14.6 GB (GPU) | ≈ 44 min GPU, ≈ 38 min CPU, measured | Supertonic: **conditions** (OpenRAIL-M); Opus-MT and the tr CTC model: **attribution** (CC BY 4.0); the rest commercial OK |
 | Voice cleanup | separates speech from music and noise before transcription | `demucs` | ≈ 84 MB weight | no record | commercial OK (MIT) |
 | EMA Lightning voice | second voice, Turkish only, one synthetic speaker, GPU or CPU | `tts-ema` | ≈ 0.12 GB | no record | commercial OK (Apache-2.0) |
 | VoxCPM2 voice | multilingual voice with voice design and cloning; NVIDIA GPU, needs git; once installed, `ses.motor = auto` uses it | `voxcpm2` | ≈ 3.7 GB download | no record | commercial OK (Apache-2.0) |
 | XTTS v2 voice (being deprecated; VoxCPM2 clones without a reference transcript) | multilingual voice cloning, separate environment | `tts-xtts` + `-TicariOlmayanKabul` | 3–8 GB (estimate, not measured) | no record | **NC** (CPML) |
 | Extra source languages ja, zh | word times for Japanese and Chinese sources | `hizalama-diller` | ≈ 2.5 GB | no record | commercial OK (Apache-2.0) |
-| Source languages fr, de, es, it | word-time models downloaded on first use (`DUBLAJ_CEVRIMICI=1` once) | none | per language | no record | **NC** (CC BY-NC 4.0) |
+| Source languages fr, de, es, it | only for the Whisper engines (TinyASR gives word times itself): word-time models downloaded on first use (`DUBLAJ_CEVRIMICI=1` once) | none | per language | no record | **NC** (CC BY-NC 4.0) |
 | Parakeet | English speech-to-text on the CPU | `parakeet` | ≈ 0.7 GB | no record | **conditions** (NVIDIA Open Model License) |
 | CrisperWhisper Turbo | verbatim speech-to-text; WSL2 + NVIDIA, needs git | `crisper` + `-TicariOlmayanKabul` | ≈ 7 GB | no record | **NC** |
+| TinyASR | default speech-to-text on the CPU when CrisperWhisper Turbo is not installed and its library can be installed (64-bit Windows, 73 languages); language models download when a job needs them | default steps (library and detection files) | ≈ 8 MB, plus ≈ 31–40 MB per language group | no record | commercial OK (Apache-2.0) |
 | Codex / Claude Code / API translation | better translation and other language pairs | none (`ceviri.arka_uc = auto` uses an installed, logged-in CLI) | none | none | **service terms** |
 | Smart frame | crops black bars from the video | `akilli-kare` | small | no record | commercial OK (Apache-2.0) |
 | Link download | downloads a video from a link (only content the user has rights to) | `youtube` | small | no record | yt-dlp Unlicense + the site's terms |
@@ -138,6 +139,9 @@ Hardware tiers (what changes with the machine; every cell with its evidence: [do
 | No NVIDIA GPU | CPU, `int8` (code: CPU resolves to int8) | Supertonic (CPU); EMA Lightning with `ses.ema_cihaz = cpu` | no GPU lock; the CPU-heavy lock allows 2 jobs |
 | NVIDIA 4 GB (Pascal sm_61, measured) | GPU; `auto` resolves to `int8` on this card (measured); WhisperX batch 1 | Supertonic; EMA Lightning `auto`; VoxCPM2 fits (sister repository) | 1 GPU job at a time (lock capacity 1) |
 | NVIDIA 6 GB or more | GPU; `auto` gives `float16` only where the card reports it (Volta and newer), Pascal stays `int8` | all voices | still 1 GPU job; larger batches: no record |
+
+With `transkripsiyon.motor = auto` and no CrisperWhisper Turbo, speech-to-text runs on the CPU (TinyASR) on every
+machine where its library can be installed; the Speech-to-text column applies to the Whisper engines.
 
 The 4 GB choices are what the code does on a small card, not a rule for bigger ones.
 

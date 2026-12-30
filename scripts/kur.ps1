@@ -20,6 +20,8 @@
     hizalama-diller  ja, zh kaynak dilleri için CTC kelime zamanı modelleri (~2,5 GB, Apache-2.0)
     youtube   yt-dlp (bağlantıdan indirme; yalnız hakkınız olan ya da izinli içerik)
     parakeet  sherpa-onnx + Parakeet Unified EN 0.6B INT8 modeli (~663 MB; İngilizce, işlemci)
+    tinyasr   TinyASR konuşma tanıma (işlemci): kütüphane + algılama dosyaları (~8 MB, Apache-2.0); dil modeli
+              ilk işte iner (~31-40 MB)
     crisper   CrisperWhisper 2.0 Turbo (13. motor; TİCARİ OLMAYAN lisans; WSL2 + NVIDIA; -TicariOlmayanKabul gerekir)
     voxcpm2   VoxCPM2 TTS (NVIDIA GPU; kardeş repo sabit commit, kendi kurulum betiğiyle)
     tts-ema   EMA Lightning TTS (yalnız Türkçe, Apache-2.0): paket (hash'li kilit) + ağırlık (~34 MB, sabit commit +
@@ -159,7 +161,7 @@ if ($Kuru) {
   $hatalar = New-Object System.Collections.Generic.List[string]
   $uyarilar = New-Object System.Collections.Generic.List[string]
   $kabulGerek = $false
-  $bilinen = @("uv", "python", "paketler", "modeller", "kontrol", "demucs", "hizalama-diller", "youtube", "parakeet", "crisper", "voxcpm2", "tts-ema", "akilli-kare", "galeri", "telegram", "telegram-sunucu", "tts-xtts")
+  $bilinen = @("uv", "python", "paketler", "modeller", "kontrol", "demucs", "hizalama-diller", "youtube", "parakeet", "tinyasr", "crisper", "voxcpm2", "tts-ema", "akilli-kare", "galeri", "telegram", "telegram-sunucu", "tts-xtts")
   Bilgi "KURU ÇALIŞMA / DRY RUN (hiçbir şey yazılmaz, indirilmez / nothing is written or downloaded)"
   Bilgi "  kök / root: <ROOT> (bu klasör / this folder)"
   Bilgi "  adımlar / steps: $($Adimlar -join ', ')"
@@ -182,7 +184,7 @@ if ($Kuru) {
       $hatalar.Add("[DW-E-DISK] bu sürücüde $bosGb GB boş yer var; ≈ $gerekGb GB gerekir. Yer açın ya da klasörü büyük bir sürücüye taşıyın. / only $bosGb GB free, ≈ $gerekGb GB needed.")
     }
   }
-  foreach ($a in @("modeller", "kontrol", "demucs", "hizalama-diller", "youtube", "parakeet", "crisper", "tts-ema", "akilli-kare", "galeri", "telegram", "tts-xtts")) {
+  foreach ($a in @("modeller", "kontrol", "demucs", "hizalama-diller", "youtube", "parakeet", "tinyasr", "crisper", "tts-ema", "akilli-kare", "galeri", "telegram", "tts-xtts")) {
     if ((Adim $a) -and -not $tabanVar -and -not $tabanAdim) {
       $hatalar.Add("[DW-E-ONCE-TABAN] '$a' adımı için ana ortam yok; önce varsayılan kurulum (adım: paketler). / '$a' needs the main environment first.")
     }
@@ -261,6 +263,10 @@ if (Adim "modeller") {
   Bilgi "== modeller (sabit commit + sha256)"
   & $Py -B (Join-Path $Repo "scripts\modelleri_indir.py") --adim "supertonic,ceviri,stt,hizalama,konusmaci,ffmpeg"
   if ($LASTEXITCODE -ne 0) { throw "model indirme başarısız (inen dosyalar korunur; yeniden çalıştırın)" }
+  # TinyASR (auto'nun varsayılanı): yalnız kütüphane + algılama dosyaları. İnemezse kurulum sürer: ilk işte yeniden
+  # denenir, o da olmazsa auto faster-whisper kullanır.
+  & $Py -B (Join-Path $Repo "scripts\modelleri_indir.py") --adim tinyasr
+  if ($LASTEXITCODE -ne 0) { Bilgi "  UYARI: TinyASR dosyaları şimdi inemedi / TinyASR files could not be downloaded now" }
   Bilgi "MODELLER_OK"
 }
 
@@ -341,6 +347,16 @@ if (Adim "tts-xtts") {
     Bilgi "  .env: $satir"
   }
   Bilgi "XTTS_OK (kullanım: --ayar ses.motor=xtts --ayar ses.xtts_referans_ses=<kendi sesiniz.wav>)"
+}
+
+if (Adim "tinyasr") {
+  # TinyASR: yalnız kütüphane + konuşma ve dil algılama (sabit adres + sha256); dil modeli ilk işte ya da
+  # "dubla tinyasr-indir --dil tr" ile iner (docs\motorlar\tinyasr.md).
+  Bilgi "== isteğe bağlı: tinyasr"
+  if (-not (Test-Path $Py)) { throw "Önce taban kurulum: -Adim paketler" }
+  & $Py -B (Join-Path $Repo "scripts\modelleri_indir.py") --adim tinyasr
+  if ($LASTEXITCODE -ne 0) { throw "TinyASR dosyaları indirilemedi (inen dosyalar korunur; yeniden çalıştırın)" }
+  Bilgi "TINYASR_OK"
 }
 
 if (Adim "hizalama-diller") {
@@ -431,7 +447,8 @@ if (Adim "kontrol") {
 
 # --- varsayılan etkileşimli kurulumun sonunda tek soru: CrisperWhisper Turbo (ticari olmayan lisans) -------------
 # Yalnız: etkileşimli (CI / -NonInteractive / yönlendirilmiş giriş değil) VE varsayılan adım listesi VE NVIDIA VE WSL2.
-# Hayır ya da hiç sorulmazsa transkripsiyon.motor=auto faster-whisper'a düşer (kurulum kırılmaz).
+# Hayır ya da hiç sorulmazsa transkripsiyon.motor=auto TinyASR'ı (kütüphanesi kurulabiliyorsa), o da olmazsa
+# faster-whisper'ı kullanır (kurulum kırılmaz).
 function Etkilesimli {
   if ($env:CI -or $env:GITHUB_ACTIONS -or $env:TF_BUILD) { return $false }
   if (-not [Environment]::UserInteractive) { return $false }
@@ -461,17 +478,19 @@ if ($VarsayilanAdimlar -and -not $Cpu -and (Adim "kontrol") -and (Etkilesimli) -
     Bilgi "  Boyut: yaklaşık 7 GB disk (WSL içinde torch ≈ 3 GB + model indirme 1,6 GB + dönüştürülmüş model 1,6 GB); dönüşüm sırasında ≈ 4,5 GB boş RAM gerekir."
     Bilgi "  Licence: the model weights are for NON-COMMERCIAL use only (Nyra Health Non-Commercial Research License). Do not use them for paid, client or monetised work."
     Bilgi "  Size: about 7 GB of disk (torch in WSL ≈ 3 GB + 1.6 GB download + 1.6 GB converted model); conversion needs ≈ 4.5 GB of free RAM."
-    $cevap = Read-Host "CrisperWhisper Turbo ticari olmayan lisansla kurulsun mu? / Install under the non-commercial licence? [E/h]"
+    Bilgi "  Kurarsanız varsayılan olarak o kullanılır (ticari olmayan lisans); kurmazsanız TinyASR (kütüphanesi kurulabiliyorsa)."
+    Bilgi "  If you install it, it becomes the default (non-commercial licence); if not, TinyASR is used (when its library can be installed)."
+    $cevap = Read-Host "CrisperWhisper Turbo ticari olmayan lisansla kurulsun mu? / Install under the non-commercial licence? [e/H]"
     if ($cevap.Trim() -match '^(e|evet|y|yes)$') {
       try { CrisperKur $true }
       catch {
         Bilgi "  UYARI: CrisperWhisper kurulumu tamamlanamadı: $($_.Exception.Message)"
-        Bilgi "  faster-whisper kullanılacak. Sonra denemek için: scripts/kur.ps1 -Adim crisper -TicariOlmayanKabul"
-        Bilgi "  faster-whisper will be used. To retry later: scripts/kur.ps1 -Adim crisper -TicariOlmayanKabul"
+        Bilgi "  TinyASR (kütüphanesi kurulabiliyorsa), yoksa faster-whisper kullanılacak. Sonra denemek için: scripts/kur.ps1 -Adim crisper -TicariOlmayanKabul"
+        Bilgi "  TinyASR (when its library can be installed), otherwise faster-whisper, will be used. To retry later: scripts/kur.ps1 -Adim crisper -TicariOlmayanKabul"
       }
     } else {
-      Bilgi "  Atlandı: faster-whisper kullanılacak (transkripsiyon.motor=auto). Sonradan: scripts/kur.ps1 -Adim crisper -TicariOlmayanKabul"
-      Bilgi "  Skipped: faster-whisper will be used (transkripsiyon.motor=auto). Later: scripts/kur.ps1 -Adim crisper -TicariOlmayanKabul"
+      Bilgi "  Atlandı: TinyASR (kütüphanesi kurulabiliyorsa), yoksa faster-whisper (transkripsiyon.motor=auto). Sonradan: scripts/kur.ps1 -Adim crisper -TicariOlmayanKabul"
+      Bilgi "  Skipped: TinyASR (when its library can be installed), otherwise faster-whisper (transkripsiyon.motor=auto). Later: scripts/kur.ps1 -Adim crisper -TicariOlmayanKabul"
     }
   }
 }

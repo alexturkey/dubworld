@@ -21,7 +21,7 @@ ile trwa instalacja, na jakiej jest licencji) i, zaczynając od domyślnego gło
 wybranych składników. Potem zainstaluje wszystko, zrobi próbny dubbing i otworzy okno programu.
 Pierwsze kroki i najczęstsze problemy, opisane prosto (po angielsku): **[docs/getting-started.md](docs/getting-started.md)**.
 
-**Licencje w skrócie:** kod Apache-2.0. Modele domyślne: głos Supertonic 3 na OpenRAIL-M (ograniczenia użycia, akceptowane raz); Opus-MT i turecki model czasu słów na CC BY 4.0 (wymagane podanie autorstwa, NOTICE); build FFmpeg GPL-3.0 (osobny program). Tylko do użytku niekomercyjnego i domyślnie wyłączone: CrisperWhisper 2.0, XTTS-v2 oraz modele czasu słów WhisperX dla fr / de / es / it. Repozytorium nie zawiera żadnych wag modeli ([THIRD_PARTY.md](THIRD_PARTY.md)).
+**Licencje w skrócie:** kod Apache-2.0. Modele domyślne: głos Supertonic 3 na OpenRAIL-M (ograniczenia użycia, akceptowane raz); Opus-MT i turecki model czasu słów na CC BY 4.0 (wymagane podanie autorstwa, NOTICE); TinyASR (Apache-2.0); build FFmpeg GPL-3.0 (osobny program). Tylko do użytku niekomercyjnego i domyślnie wyłączone: CrisperWhisper 2.0, XTTS-v2 oraz modele czasu słów WhisperX dla fr / de / es / it. Repozytorium nie zawiera żadnych wag modeli ([THIRD_PARTY.md](THIRD_PARTY.md)).
 
 ## Szybka instalacja
 
@@ -48,7 +48,7 @@ Aplikacja okienkowa: dwuklik na `arayuz.cmd` (lokalna aplikacja webowa: `web.cmd
 ## Jak to działa
 
 1. **Dźwięk:** FFmpeg wyciąga ścieżkę dźwiękową; opcjonalny Demucs (MIT) oddziela mowę od tła.
-2. **Mowa na tekst:** faster-whisper large-v3-turbo (MIT) z czasami słów z wav2vec2 CTC (angielski MIT, turecki CC BY 4.0); opcjonalnie CrisperWhisper 2.0 (niekomercyjny) i inne silniki.
+2. **Mowa na tekst:** domyślnie TinyASR (Telegram, Apache-2.0; działa na procesorze i sam podaje czasy słów) (jeśli da się zainstalować jego bibliotekę); jeśli zainstalowano CrisperWhisper 2.0 (niekomercyjny), używany jest zamiast niego; faster-whisper large-v3-turbo (MIT) z czasami słów z wav2vec2 CTC (angielski MIT, turecki CC BY 4.0), gdy TinyASR nie może być użyty albo nie obsługuje języka; są też inne silniki. Model językowy TinyASR jest pobierany, gdy zadanie go potrzebuje (stały adres, sha256, wyświetlana nazwa i rozmiar).
 3. **Mówcy:** 3D-Speaker CAM++ (Apache-2.0) i model rozpoznawania płci (Apache-2.0) przydzielają każdemu mówcy jeden głos AI.
 4. **Tłumaczenie:** Codex CLI lub Claude Code CLI, jeśli są zainstalowane i zalogowane, w przeciwnym razie lokalny Opus-MT z angielskiego na turecki (CC BY 4.0); backendy API są opcjonalne.
 5. **Głos i czas:** domyślnie Supertonic 3 (OpenRAIL-M), opcjonalnie VoxCPM2 (Apache-2.0) lub XTTS-v2 (niekomercyjny); każda kwestia jest przyspieszana najwyżej 1,25 raza w stronę czasu oryginalnego fragmentu, resztę wyrównuje czas wideo, więc dubbing może być dłuższy od oryginału.
@@ -67,7 +67,7 @@ Komputer odniesienia: GPU Pascal 4 GB, Windows 10; metoda i wszystkie wiersze w 
 
 ## Ograniczenia
 
-- Bez CrisperWhisper (opcjonalny silnik 13) faster-whisper może w chińskim i japońskim pominąć mowę albo wymyślić tekst, którego nikt nie powiedział (zaobserwowano: zgubione pierwsze ≈ 10 s chińskiego klipu; krzyk zamienił się w długą linię „ああ…”).
+- TinyASR może pomijać słowa przy mowie nakładającej się lub bardzo szybkiej i nie zapisuje wtrąceń ani powtórzeń. Gdy używany jest faster-whisper (z Twojego wyboru lub gdy `auto` na niego przechodzi), może w chińskim i japońskim pominąć mowę albo wymyślić tekst, którego nikt nie powiedział (zaobserwowano: zgubione pierwsze ≈ 10 s chińskiego klipu; krzyk zamienił się w długą linię „ああ…”).
 - CI testuje tylko CPU; ścieżkę GPU uruchamiano ręcznie na karcie Pascal 4 GB. Nowe karty (RTX 50), Linux i macOS nie są przetestowane; instalowane biblioteki GPU mają kernele od Pascala do RTX 50, a Maxwell używa profilu CPU ([tabela obsługi GPU, po angielsku](docs/installation.md#1-system-requirements)).
 - Tłumacz offline umie tylko angielski na turecki; inne pary językowe wymagają Codex / Claude Code CLI albo backendu API.
 - Czasy słów dla języków źródłowych innych niż angielski i turecki: japoński i chiński przez `scripts/kur.ps1 -Adim hizalama-diller`, pozostałe po jednym uruchomieniu z `DUBLAJ_CEVRIMICI=1`.
@@ -128,4 +128,4 @@ Uruchamiaj tylko polecenia zapisane w dokumentach tego repozytorium; jeśli nie 
 Kod: Apache-2.0 (LICENSE). Składniki zewnętrzne i ich licencje: THIRD_PARTY.md. Odpowiedzialne używanie: ETHICS.md.
 Prywatność (co zostaje na Twoim komputerze, co dostaje backend w chmurze): PRIVACY.md. Zgłaszanie luk: SECURITY.md. Zmiany: CHANGELOG.md.
 
-<!-- i18n-source: README.md sha256:fe1738cc9a86 -->
+<!-- i18n-source: README.md sha256:b9d9d039f463 -->

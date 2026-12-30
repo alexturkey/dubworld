@@ -22,7 +22,7 @@ conditions d'utilisation des parties choisies, à commencer par la voix par déf
 doublage d'exemple et ouvre la fenêtre du programme. Premiers pas, explications simples et problèmes fréquents (en
 anglais) : **[docs/getting-started.md](docs/getting-started.md)**.
 
-**Résumé des licences :** code Apache-2.0. Modèles par défaut : voix Supertonic 3 sous OpenRAIL-M (restrictions d'usage, acceptées une fois) ; Opus-MT et le modèle d'horodatage turc sous CC BY 4.0 (attribution, NOTICE) ; build FFmpeg GPL-3.0 (programme séparé). Non commerciaux uniquement et désactivés par défaut : CrisperWhisper 2.0, XTTS-v2, modèles d'horodatage WhisperX pour fr / de / es / it. Ce dépôt ne contient aucun poids de modèle ([THIRD_PARTY.md](THIRD_PARTY.md)).
+**Résumé des licences :** code Apache-2.0. Modèles par défaut : voix Supertonic 3 sous OpenRAIL-M (restrictions d'usage, acceptées une fois) ; Opus-MT et le modèle d'horodatage turc sous CC BY 4.0 (attribution, NOTICE) ; TinyASR (Apache-2.0); build FFmpeg GPL-3.0 (programme séparé). Non commerciaux uniquement et désactivés par défaut : CrisperWhisper 2.0, XTTS-v2, modèles d'horodatage WhisperX pour fr / de / es / it. Ce dépôt ne contient aucun poids de modèle ([THIRD_PARTY.md](THIRD_PARTY.md)).
 
 ## Installation rapide
 
@@ -50,7 +50,7 @@ Les résultats vont dans `cikti/<video>_<time>/` : `dubbed_tr.mp4` (étiqueté `
 ## Fonctionnement
 
 1. **Audio :** FFmpeg extrait le son ; Demucs optionnel (MIT) sépare la voix du fond.
-2. **Parole en texte :** faster-whisper large-v3-turbo (MIT) plus horodatage des mots par wav2vec2 CTC (anglais MIT, turc CC BY 4.0) ; en option CrisperWhisper 2.0 (non commercial) et d'autres moteurs.
+2. **Parole en texte :** par défaut TinyASR (Telegram, Apache-2.0 ; tourne sur le processeur et donne lui-même l'horodatage des mots) (si sa bibliothèque peut être installée) ; à sa place CrisperWhisper 2.0 (non commercial) si vous l'avez installé ; faster-whisper large-v3-turbo (MIT) plus horodatage des mots par wav2vec2 CTC (anglais MIT, turc CC BY 4.0) quand TinyASR ne peut pas être utilisé ou ne couvre pas la langue ; d'autres moteurs existent aussi. Un modèle de langue TinyASR est téléchargé quand un travail en a besoin (adresse fixe, sha256, nom et taille affichés).
 3. **Locuteurs :** 3D-Speaker CAM++ (Apache-2.0) et un classifieur de genre (Apache-2.0) choisissent une voix de synthèse par locuteur.
 4. **Traduction :** Codex CLI ou Claude Code CLI s'ils sont installés et connectés, sinon Opus-MT local anglais → turc (CC BY 4.0) ; backends API optionnels.
 5. **Voix et minutage :** Supertonic 3 (OpenRAIL-M) par défaut, VoxCPM2 (Apache-2.0) ou XTTS-v2 (non commercial) en option ; chaque phrase est accélérée au plus de 1,25× vers la durée du segment d'origine et la vidéo est recalée pour le reste, le doublage peut donc durer plus longtemps que la source.
@@ -69,7 +69,7 @@ Machine de référence : GPU Pascal 4 Go, Windows 10 ; méthode et toutes les li
 
 ## Limites
 
-- Sans CrisperWhisper (moteur optionnel 13), faster-whisper peut sauter de la parole ou inventer du texte en chinois et en japonais (constaté : les ≈ 10 premières secondes d'un extrait chinois sautées ; des cris transformés en une longue ligne "ああ…").
+- TinyASR peut sauter des mots quand les voix se chevauchent ou que le débit est très rapide, et n'écrit ni les hésitations ni les répétitions. Quand faster-whisper est utilisé (par votre choix, ou parce que `auto` s'y rabat), il peut sauter de la parole ou inventer du texte en chinois et en japonais (constaté : les ≈ 10 premières secondes d'un extrait chinois sautées ; des cris transformés en une longue ligne "ああ…").
 - La CI ne teste que le CPU ; le chemin GPU a été lancé à la main sur une carte Pascal de 4 Go. Les cartes récentes (RTX 50), Linux et macOS n'ont pas été essayés ; les bibliothèques GPU installées contiennent des noyaux de Pascal à RTX 50, Maxwell utilise le profil CPU ([GPU runtime matrix](docs/installation.md#1-system-requirements)).
 - Le traducteur hors ligne ne fait que l'anglais vers le turc ; les autres paires demandent la CLI Codex / Claude Code ou un backend API.
 - Horodatage des mots pour les langues source autres que l'anglais et le turc : japonais et chinois avec `scripts/kur.ps1 -Adim hizalama-diller`, les autres après une exécution avec `DUBLAJ_CEVRIMICI=1`.
@@ -137,4 +137,4 @@ Confidentialité (ce qui reste en local, ce qu'un service cloud reçoit) : PRIVA
 > This translation may lag; English is authoritative. Cette traduction peut être en retard ; la version anglaise fait
 > foi. Source : README.md (marque de synchronisation ci-dessous). Traduction automatique (Claude) ; les PR de correction sont bienvenues.
 
-<!-- i18n-source: README.md sha256:fe1738cc9a86 -->
+<!-- i18n-source: README.md sha256:b9d9d039f463 -->

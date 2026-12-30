@@ -11,7 +11,8 @@ yüklenmez (tek istisna aşağıda, "Başka bir dil seçmek" bölümünde).
 - **Windows 10 ya da 11** yüklü bir bilgisayar (64 bit). Mac ve Linux henüz denenmedi.
 - **Boş disk yeri:** bilgisayarda NVIDIA ekran kartı varsa yaklaşık 22 GB, yoksa yaklaşık 14 GB. NVIDIA kartlı ölçülen bir kurulum yaklaşık 14,6 GB kullanır; Windows Gezgini yaklaşık
   22 GB gösterir, çünkü indirme önbelleği dosyalarının çoğunu programla paylaşır ve Gezgin onları iki kez sayar.
-- Yalnız kurulum sırasında **internet**.
+- Kurulum sırasında ve program yeni bir konuşma diliyle ilk karşılaştığında **internet** (yaklaşık 30–40 MB'lik küçük
+  bir dosya iner; adı ve boyutu ekrana yazılır).
 - **Ekran kartı** şart değildir. *Ekran kartı* (*GPU* da denir) bilgisayarın görüntüyü çizen parçasıdır; NVIDIA
   kartlar bu programın ağır işini de yapabilir ve onu çok hızlandırır. Kart yoksa bütün işi *işlemci* (*CPU*,
   bilgisayarın ana yongası) yapar, yalnız daha yavaş.
@@ -47,7 +48,7 @@ indirmesiydi) sürdü. Hızlı bağlantıda daha kısa sürer.
 3. Siyah bir pencere ilerlemeyi gösterir; kapatmayın. **Kurulum bitti** yazınca bir tuşa basın. **KURULUM DURDU /
    INSTALL STOPPED** yazarsa altındaki satırlar ne yapılacağını söyler; çoğu zaman `kur.cmd`'ye yeniden çift
    tıklamak yeter (kaldığı yerden sürer).
-4. NVIDIA kartı ve WSL2 varsa kurulum sonda tek soru sorar: CrisperWhisper Turbo eklensin mi (daha hassas kelime zamanı, **ticari olmayan lisans**, yaklaşık 7 GB). **E** evet, **h** hayır; hayırda program faster-whisper kullanır (ticari kullanıma da uygundur).
+4. NVIDIA kartı ve WSL2 varsa kurulum sonda tek soru sorar: CrisperWhisper Turbo eklensin mi (daha hassas kelime zamanı, **ticari olmayan lisans**, yaklaşık 7 GB). **E** evet, **h** hayır; hayırda program kütüphanesi kurulabiliyorsa TinyASR, kurulamıyorsa faster-whisper kullanır (ikisi de ticari kullanıma uygundur).
 
 ## İlk dublajınız
 

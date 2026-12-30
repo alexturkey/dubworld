@@ -21,7 +21,7 @@ cada parte (o que faz, quanto ocupa, quanto demora e qual a licença) e pergunta
 partes escolhidas, começando pela voz padrão. Depois instala, faz uma dublagem de teste e abre a janela do programa.
 Primeiros passos e problemas comuns, em linguagem simples (em inglês): **[docs/getting-started.md](docs/getting-started.md)**.
 
-**Licenças em resumo:** código Apache-2.0. Modelos padrão: voz Supertonic 3 sob OpenRAIL-M (restrições de uso, aceitas uma vez); Opus-MT e o modelo turco de tempo por palavra sob CC BY 4.0 (atribuição, NOTICE); build do FFmpeg GPL-3.0 (programa separado). Só para uso não comercial e desligados por padrão: CrisperWhisper 2.0, XTTS-v2 e os modelos de tempo por palavra do WhisperX para fr / de / es / it. Nenhum peso de modelo fica neste repositório ([THIRD_PARTY.md](THIRD_PARTY.md)).
+**Licenças em resumo:** código Apache-2.0. Modelos padrão: voz Supertonic 3 sob OpenRAIL-M (restrições de uso, aceitas uma vez); Opus-MT e o modelo turco de tempo por palavra sob CC BY 4.0 (atribuição, NOTICE); TinyASR (Apache-2.0); build do FFmpeg GPL-3.0 (programa separado). Só para uso não comercial e desligados por padrão: CrisperWhisper 2.0, XTTS-v2 e os modelos de tempo por palavra do WhisperX para fr / de / es / it. Nenhum peso de modelo fica neste repositório ([THIRD_PARTY.md](THIRD_PARTY.md)).
 
 ## Instalação rápida
 
@@ -48,7 +48,7 @@ Para dublar em português, use `--ayar genel.hedef_dil=pt` (a tradução para po
 ## Como funciona
 
 1. **Áudio:** o FFmpeg extrai o som; o Demucs (MIT), opcional, separa a fala do fundo.
-2. **Fala para texto:** faster-whisper large-v3-turbo (MIT) com tempo por palavra via wav2vec2 CTC (inglês MIT, turco CC BY 4.0); opcionalmente CrisperWhisper 2.0 (não comercial) e outros motores.
+2. **Fala para texto:** por padrão TinyASR (Telegram, Apache-2.0; roda na CPU e dá ele mesmo o tempo por palavra) (se a biblioteca dele puder ser instalada); se você instalou o CrisperWhisper 2.0 (não comercial), ele é usado no lugar; faster-whisper large-v3-turbo (MIT) com tempo por palavra via wav2vec2 CTC (inglês MIT, turco CC BY 4.0) quando o TinyASR não pode ser usado ou não cobre o idioma; há também outros motores. O modelo de idioma do TinyASR é baixado quando um trabalho precisa dele (endereço fixo, sha256, nome e tamanho exibidos).
 3. **Falantes:** o 3D-Speaker CAM++ (Apache-2.0) e um classificador de gênero (Apache-2.0) escolhem uma voz sintética para cada falante.
 4. **Tradução:** Codex CLI ou Claude Code CLI, se estiverem instalados e logados; senão, Opus-MT local de inglês para turco (CC BY 4.0); backends de API são opcionais.
 5. **Voz e sincronia:** Supertonic 3 (OpenRAIL-M) por padrão, VoxCPM2 (Apache-2.0) ou XTTS-v2 (não comercial) como opção; cada frase acelera no máximo 1,25× em direção ao tempo do trecho original e o vídeo é reajustado para o resto, então a dublagem pode ficar mais longa que o original.
@@ -67,7 +67,7 @@ Máquina de referência: GPU Pascal de 4 GB, Windows 10; método e todas as linh
 
 ## Limitações
 
-- Sem o CrisperWhisper (motor opcional 13), o faster-whisper pode pular falas ou inventar texto em chinês e japonês (já vimos: os primeiros ≈ 10 s de um trecho em chinês pulados; um grito virou uma linha comprida de "ああ…").
+- O TinyASR pode pular palavras em falas sobrepostas ou muito rápidas e não escreve hesitações nem repetições. Quando o faster-whisper é usado (por sua escolha, ou porque o `auto` recorre a ele), ele pode pular falas ou inventar texto em chinês e japonês (já vimos: os primeiros ≈ 10 s de um trecho em chinês pulados; um grito virou uma linha comprida de "ああ…").
 - O CI testa só a CPU; o caminho GPU foi rodado à mão numa placa Pascal de 4 GB. Placas mais novas (RTX 50), Linux e macOS não foram testados; as bibliotecas de GPU instaladas trazem kernels do Pascal até a RTX 50, e a Maxwell usa o perfil CPU ([tabela de suporte de GPU, em inglês](docs/installation.md#1-system-requirements)).
 - O tradutor offline só faz inglês para turco; outros pares precisam do Codex / Claude Code CLI ou de um backend de API.
 - Tempo por palavra para áudio de origem que não seja inglês nem turco: japonês e chinês com `scripts/kur.ps1 -Adim hizalama-diller`; os outros depois de uma execução com `DUBLAJ_CEVRIMICI=1`.
@@ -128,4 +128,4 @@ Execute apenas os comandos escritos nos documentos deste repositório; se tiver 
 Código: Apache-2.0 (LICENSE). Componentes de terceiros e suas licenças: THIRD_PARTY.md. Uso responsável: ETHICS.md.
 Privacidade (o que fica no seu computador e o que um backend na nuvem recebe): PRIVACY.md. Relatos de segurança: SECURITY.md. Mudanças: CHANGELOG.md.
 
-<!-- i18n-source: README.md sha256:fe1738cc9a86 -->
+<!-- i18n-source: README.md sha256:b9d9d039f463 -->

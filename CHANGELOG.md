@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- New speech-to-text engine `tinyasr` (TinyASR, INT4 Zipformer, CPU, 73 languages, word times from the engine; 64-bit
+  Windows). Its files are downloaded
+  only when needed (pinned address, sha256 and size; name and size are shown): the library and detection files once, then
+  one model per language. `dubla tinyasr-indir --dil tr,en` (or `--hepsi`) downloads them in advance for offline use.
+- Model downloader: two processes asking for the same file no longer write into it at the same time (per-file lock held
+  from `.part` to the final rename; the second one re-checks and skips).
+
+### Changed
+
+- **Default transcription engine** (`transkripsiyon.motor = "auto"`): CrisperWhisper Turbo if installed, otherwise
+  TinyASR when its library can be installed (was faster-whisper + CTC). faster-whisper + CTC is still installed and is used, with a warning in the log,
+  when TinyASR cannot be used: a source language it does not support, under 15 s of speech with an uncertain language
+  guess, or its files cannot be downloaded. A job resumed with `auto` keeps the engine it started with. An engine you
+  chose yourself is never changed.
 - Agent onboarding (kit KL-23): a do-this-first block at the top of `AGENTS_HIZLI.md`, `AGENTS.md` and `AGENTS.tr.md` (run `scripts\tani.ps1` first, git-ignored `DURUM.md` notebook, NEVER / ASK lists, same error twice stop), a one-sentence "give this to your agent" block in every README, and a read-only DEVIATIONS section in `scripts\tani.ps1` (variable values are never printed). Install and quality behaviour unchanged.
 - Maintenance round (repo standard kit): one command before a pull request, `python scripts/denetim.py --hizli` (Windows without
   Python knowledge: `scripts/on_kontrol.ps1`), runs the same local gates CI runs plus a hidden-character gate (bidi, zero-width,

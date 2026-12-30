@@ -96,6 +96,7 @@ Regional codes are normalised (`pt-BR` → `pt`, `zh-TW` → `zh`); the appendix
 | `faster-whisper`, `faster_whisper_ctc`, `whisperx` (large-v3-turbo) | multilingual (Whisper model card); `distil-*` models English only | per docs |
 | `crisperwhisper_turbo_ct2` | Whisper languages; real audio run: tr, en, ja; production-accepted en, zh, ja | measured |
 | `parakeet_cpu_align` | English only (settings error otherwise; Parakeet falls back to WhisperX) | per docs |
+| `tinyasr` | 73 languages (codes in `scripts/modeller.json`, step `tinyasr-dil`); accuracy not measured per language | per docs |
 | `youtube_translate` | the video's caption track (its own language, then `en`) | per docs |
 
 How the source language is detected (first window, per window, code-switching, change point, fixed):
@@ -207,6 +208,7 @@ Bölgesel kodlar sadeleştirilir (`pt-BR` → `pt`, `zh-TW` → `zh`); ek bu dur
 | `faster-whisper`, `faster_whisper_ctc`, `whisperx` (large-v3-turbo) | çok dilli (Whisper model kartı); `distil-*` modelleri yalnız İngilizce | belgeye göre |
 | `crisperwhisper_turbo_ct2` | Whisper dilleri; gerçek ses koşusu: tr, en, ja; üretimde kabul edilen en, zh, ja | ölçüldü |
 | `parakeet_cpu_align` | yalnız İngilizce (aksi ayar hatası; Parakeet WhisperX'e geçer) | belgeye göre |
+| `tinyasr` | 73 dil (kodlar `scripts/modeller.json`, adım `tinyasr-dil`); doğruluk dil dil ölçülmedi | belgeye göre |
 | `youtube_translate` | videonun altyazı izi (kendi dili, sonra `en`) | belgeye göre |
 
 Kaynak dilin nasıl tespit edildiği (ilk pencere, pencere başına, kod değişimi, değişim noktası, sabit):

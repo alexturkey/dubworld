@@ -9,6 +9,7 @@
 | Your video | Engine | Settings |
 |---|---|---|
 | One language, unknown | any multilingual engine | `kaynak_dil = "auto"` (default) |
+| Language TinyASR detected wrongly (short or noisy speech) | TinyASR | `kaynak_dil = "<iso>"` |
 | One language, known | faster-whisper, whisperx, CrisperWhisper | `kaynak_dil = "en"` (skips detection; safest) |
 | Several languages / code-switching (speakers switch language mid-video) | CrisperWhisper Turbo | `crisper_dil_tespiti = "continuous_stream"`, `kaynak_dil = "auto"` |
 | English only, CPU | parakeet | `kaynak_dil = "auto"` or `"en"` |
@@ -16,7 +17,9 @@
 | YouTube link with captions | `youtube_translate` | language comes from the caption track; `kaynak_dil` is ignored (warning) |
 
 Priority (same as the original application): **platform language** (the video site's metadata, only for links) >
-**fixed language** (`kaynak_dil`) > **automatic detection**.
+**fixed language** (`kaynak_dil`) > **automatic detection**. **TinyASR differs:** `kaynak_dil` > platform language >
+detection; it detects once for the whole file, and when `auto` chose it and the guess on short speech is unsure,
+faster-whisper takes the job ([tinyasr.md](../motorlar/tinyasr.md)).
 
 ## All modes (inventory of the source code)
 
@@ -68,6 +71,7 @@ Ayarlar: `transkripsiyon.kaynak_dil` (`auto` ya da bir ISO kodu) ve `transkripsi
 | Videonuz | Motor | Ayarlar |
 |---|---|---|
 | Tek dil, bilinmiyor | herhangi bir çok dilli motor | `kaynak_dil = "auto"` (varsayılan) |
+| TinyASR dili yanlış tanıdı (kısa ya da gürültülü konuşma) | TinyASR | `kaynak_dil = "<iso>"` |
 | Tek dil, biliniyor | faster-whisper, whisperx, CrisperWhisper | `kaynak_dil = "en"` (tespit atlanır; en güvenlisi) |
 | Birden çok dil / kod değişimi (konuşmacılar video içinde dil değiştiriyor) | CrisperWhisper Turbo | `crisper_dil_tespiti = "continuous_stream"`, `kaynak_dil = "auto"` |
 | Yalnız İngilizce, işlemci | parakeet | `kaynak_dil = "auto"` ya da `"en"` |
@@ -75,7 +79,9 @@ Ayarlar: `transkripsiyon.kaynak_dil` (`auto` ya da bir ISO kodu) ve `transkripsi
 | Altyazılı YouTube bağlantısı | `youtube_translate` | dil altyazı izinden gelir; `kaynak_dil` yok sayılır (uyarı) |
 
 Öncelik (kaynak uygulamadaki gibi): **platform dili** (video sitesinin üst verisi, yalnız bağlantılarda) >
-**sabit dil** (`kaynak_dil`) > **otomatik tespit**.
+**sabit dil** (`kaynak_dil`) > **otomatik tespit**. **TinyASR farklıdır:** `kaynak_dil` > platform dili > tanıma; dili
+bütün dosya için bir kez seçer; onu `auto` seçtiyse ve kısa seste tahmin güvenilmezse işi faster-whisper alır
+([tinyasr.md](../motorlar/tinyasr.md)).
 
 ### Bütün kipler (kaynak kodun envanteri)
 

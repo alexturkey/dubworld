@@ -21,7 +21,7 @@ plats den tar, hur lång tid det tar, vilken licens den har) och frågar, med b�
 användarvillkoren för de valda delarna. Sedan installerar den allt, gör en provdubbning och öppnar programfönstret.
 Första stegen och vanliga problem, enkelt förklarat (på engelska): **[docs/getting-started.md](docs/getting-started.md)**.
 
-**Licenser i korthet:** koden Apache-2.0. Standardmodeller: rösten Supertonic 3 under OpenRAIL-M (användningsbegränsningar, godkänns en gång); Opus-MT och den turkiska ordtidsmodellen under CC BY 4.0 (erkännande krävs, NOTICE); FFmpeg-bygget GPL-3.0 (separat program). Endast för icke-kommersiell användning och avstängda som standard: CrisperWhisper 2.0, XTTS-v2 och WhisperX-ordtidsmodellerna för fr / de / es / it. Repot innehåller inga modellvikter ([THIRD_PARTY.md](THIRD_PARTY.md)).
+**Licenser i korthet:** koden Apache-2.0. Standardmodeller: rösten Supertonic 3 under OpenRAIL-M (användningsbegränsningar, godkänns en gång); Opus-MT och den turkiska ordtidsmodellen under CC BY 4.0 (erkännande krävs, NOTICE); TinyASR (Apache-2.0); FFmpeg-bygget GPL-3.0 (separat program). Endast för icke-kommersiell användning och avstängda som standard: CrisperWhisper 2.0, XTTS-v2 och WhisperX-ordtidsmodellerna för fr / de / es / it. Repot innehåller inga modellvikter ([THIRD_PARTY.md](THIRD_PARTY.md)).
 
 ## Snabbinstallation
 
@@ -48,7 +48,7 @@ För att dubba till svenska använder du `--ayar genel.hedef_dil=sv` (översätt
 ## Så fungerar det
 
 1. **Ljud:** FFmpeg plockar ut ljudet; valfria Demucs (MIT) skiljer talet från bakgrunden.
-2. **Tal till text:** faster-whisper large-v3-turbo (MIT) med ordtider från wav2vec2 CTC (engelska MIT, turkiska CC BY 4.0); valfritt CrisperWhisper 2.0 (icke-kommersiell) och andra motorer.
+2. **Tal till text:** som standard TinyASR (Telegram, Apache-2.0; körs på processorn och ger själv ordtiderna) (om dess bibliotek går att installera); har du installerat CrisperWhisper 2.0 (icke-kommersiell) används den i stället; faster-whisper large-v3-turbo (MIT) med ordtider från wav2vec2 CTC (engelska MIT, turkiska CC BY 4.0) när TinyASR inte kan användas eller inte täcker språket; det finns även andra motorer. En språkmodell för TinyASR laddas ned när ett jobb behöver den (fast adress, sha256, namn och storlek visas).
 3. **Talare:** 3D-Speaker CAM++ (Apache-2.0) och en modell som känner igen kön (Apache-2.0) väljer en AI-röst för varje talare.
 4. **Översättning:** Codex CLI eller Claude Code CLI om de är installerade och inloggade, annars lokal Opus-MT från engelska till turkiska (CC BY 4.0); API-backends är valfria.
 5. **Röst och timing:** standard Supertonic 3 (OpenRAIL-M), valfritt VoxCPM2 (Apache-2.0) eller XTTS-v2 (icke-kommersiell); varje replik snabbas upp högst 1,25 gånger mot originalsegmentets tid och resten sköts av videons tid, så dubben kan bli längre än originalet.
@@ -67,7 +67,7 @@ Referensdator: Pascal-GPU 4 GB, Windows 10; metod och alla rader i [docs/olcumle
 
 ## Begränsningar
 
-- Utan CrisperWhisper (valfri motor 13) kan faster-whisper på kinesiska och japanska hoppa över tal eller hitta på text som ingen sa (sett: de första ≈ 10 s av ett kinesiskt klipp föll bort; ett skrik blev en lång rad ”ああ…”).
+- TinyASR kan hoppa över ord vid överlappande eller mycket snabbt tal och skriver inte tvekljud eller upprepningar. När faster-whisper används (ditt val, eller när `auto` faller tillbaka på den) kan den på kinesiska och japanska hoppa över tal eller hitta på text som ingen sa (sett: de första ≈ 10 s av ett kinesiskt klipp föll bort; ett skrik blev en lång rad ”ああ…”).
 - CI testar bara CPU; GPU-vägen kördes för hand på ett Pascal-kort på 4 GB. Nya kort (RTX 50), Linux och macOS är otestade; de GPU-bibliotek som installeras har kärnor från Pascal till RTX 50, och Maxwell använder CPU-profilen ([tabell över GPU-stöd, på engelska](docs/installation.md#1-system-requirements)).
 - Offlineöversättaren kan bara engelska till turkiska; andra språkpar kräver Codex / Claude Code CLI eller en API-backend.
 - Ordtider för andra källspråk än engelska och turkiska: japanska och kinesiska via `scripts/kur.ps1 -Adim hizalama-diller`, övriga efter en körning med `DUBLAJ_CEVRIMICI=1`.
@@ -128,4 +128,4 @@ Kör bara de kommandon som står i det här repositoriets dokument; är du osäk
 Kod: Apache-2.0 (LICENSE). Externa delar och deras licenser: THIRD_PARTY.md. Ansvarsfull användning: ETHICS.md.
 Integritet (vad som stannar på din dator, vad en molnbackend får): PRIVACY.md. Säkerhetsrapporter: SECURITY.md. Ändringar: CHANGELOG.md.
 
-<!-- i18n-source: README.md sha256:fe1738cc9a86 -->
+<!-- i18n-source: README.md sha256:b9d9d039f463 -->

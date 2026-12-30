@@ -21,7 +21,7 @@ nhiêu dung lượng, cài mất bao lâu, giấy phép ra sao) và, bắt đầ
 của các thành phần đã chọn không. Sau đó trợ lý cài đặt, tạo một bản lồng tiếng mẫu và mở cửa sổ chương trình.
 Những bước đầu tiên và các lỗi thường gặp, giải thích dễ hiểu (bằng tiếng Anh): **[docs/getting-started.md](docs/getting-started.md)**.
 
-**Tóm tắt giấy phép:** mã nguồn Apache-2.0. Mô hình mặc định: giọng Supertonic 3 theo OpenRAIL-M (có giới hạn sử dụng, đồng ý một lần); Opus-MT và mô hình thời điểm từ tiếng Thổ Nhĩ Kỳ theo CC BY 4.0 (bắt buộc ghi công, NOTICE); bản build FFmpeg GPL-3.0 (chương trình riêng). Chỉ dùng phi thương mại và tắt theo mặc định: CrisperWhisper 2.0, XTTS-v2 và các mô hình thời điểm từ WhisperX cho fr / de / es / it. Kho mã này không chứa trọng số mô hình nào ([THIRD_PARTY.md](THIRD_PARTY.md)).
+**Tóm tắt giấy phép:** mã nguồn Apache-2.0. Mô hình mặc định: giọng Supertonic 3 theo OpenRAIL-M (có giới hạn sử dụng, đồng ý một lần); Opus-MT và mô hình thời điểm từ tiếng Thổ Nhĩ Kỳ theo CC BY 4.0 (bắt buộc ghi công, NOTICE); TinyASR (Apache-2.0); bản build FFmpeg GPL-3.0 (chương trình riêng). Chỉ dùng phi thương mại và tắt theo mặc định: CrisperWhisper 2.0, XTTS-v2 và các mô hình thời điểm từ WhisperX cho fr / de / es / it. Kho mã này không chứa trọng số mô hình nào ([THIRD_PARTY.md](THIRD_PARTY.md)).
 
 ## Cài đặt nhanh
 
@@ -48,7 +48,7 @@ lỗi thường gặp (bằng tiếng Anh): **[docs/installation.md](docs/instal
 ## Cách hoạt động
 
 1. **Âm thanh:** FFmpeg tách phần tiếng; Demucs (MIT) tùy chọn tách lời nói khỏi âm nền.
-2. **Lời nói thành văn bản:** faster-whisper large-v3-turbo (MIT) với thời điểm từ wav2vec2 CTC (tiếng Anh MIT, tiếng Thổ Nhĩ Kỳ CC BY 4.0); CrisperWhisper 2.0 tùy chọn (phi thương mại) và các công cụ khác.
+2. **Lời nói thành văn bản:** mặc định là TinyASR (Telegram, Apache-2.0; chạy trên CPU và tự đưa ra thời điểm từng từ) (khi cài được thư viện của nó); nếu bạn đã cài CrisperWhisper 2.0 (phi thương mại) thì dùng nó thay thế; faster-whisper large-v3-turbo (MIT) với thời điểm từ wav2vec2 CTC (tiếng Anh MIT, tiếng Thổ Nhĩ Kỳ CC BY 4.0) khi không dùng được TinyASR hoặc nó không hỗ trợ ngôn ngữ đó; còn có các công cụ khác. Mô hình ngôn ngữ của TinyASR được tải khi công việc cần đến (địa chỉ cố định, sha256, hiển thị tên và dung lượng).
 3. **Người nói:** 3D-Speaker CAM++ (Apache-2.0) và một mô hình nhận diện giới tính (Apache-2.0) chọn một giọng AI cho mỗi người nói.
 4. **Dịch:** Codex CLI hoặc Claude Code CLI nếu đã cài và đăng nhập, nếu không thì Opus-MT cục bộ Anh sang Thổ Nhĩ Kỳ (CC BY 4.0); các backend API là tùy chọn.
 5. **Giọng và thời gian:** mặc định Supertonic 3 (OpenRAIL-M), tùy chọn VoxCPM2 (Apache-2.0) hoặc XTTS-v2 (phi thương mại); mỗi câu được đọc nhanh hơn tối đa 1,25 lần để khớp thời lượng đoạn gốc, phần còn lại được bù bằng thời gian video, nên bản lồng tiếng có thể dài hơn bản gốc.
@@ -67,7 +67,7 @@ Máy tham chiếu: GPU Pascal 4 GB, Windows 10; phương pháp và tất cả c�
 
 ## Giới hạn
 
-- Không có CrisperWhisper (công cụ tùy chọn 13), faster-whisper có thể bỏ sót lời nói hoặc bịa ra văn bản không ai nói trong tiếng Trung và tiếng Nhật (đã thấy: ≈ 10 giây đầu của một đoạn tiếng Trung bị mất; một tiếng hét thành một dòng "ああ…" dài).
+- TinyASR có thể bỏ sót từ khi lời nói chồng lên nhau hoặc rất nhanh, và không ghi tiếng ngập ngừng hay từ lặp. Khi faster-whisper được dùng (do bạn chọn, hoặc `auto` chuyển sang), nó có thể bỏ sót lời nói hoặc bịa ra văn bản không ai nói trong tiếng Trung và tiếng Nhật (đã thấy: ≈ 10 giây đầu của một đoạn tiếng Trung bị mất; một tiếng hét thành một dòng "ああ…" dài).
 - CI chỉ kiểm thử CPU; đường GPU được chạy thủ công trên card Pascal 4 GB. Card mới (RTX 50), Linux và macOS chưa được thử; thư viện GPU được cài có kernel từ Pascal đến RTX 50, còn Maxwell dùng cấu hình CPU ([bảng hỗ trợ GPU, bằng tiếng Anh](docs/installation.md#1-system-requirements)).
 - Trình dịch ngoại tuyến chỉ dịch Anh sang Thổ Nhĩ Kỳ; các cặp ngôn ngữ khác cần Codex / Claude Code CLI hoặc backend API.
 - Thời điểm từ cho ngôn ngữ nguồn ngoài tiếng Anh và tiếng Thổ Nhĩ Kỳ: tiếng Nhật và tiếng Trung qua `scripts/kur.ps1 -Adim hizalama-diller`, các ngôn ngữ khác sau một lần chạy với `DUBLAJ_CEVRIMICI=1`.
@@ -128,4 +128,4 @@ Chỉ chạy các lệnh được viết trong tài liệu của kho mã này; n
 Mã nguồn: Apache-2.0 (LICENSE). Thành phần bên thứ ba và giấy phép: THIRD_PARTY.md. Sử dụng có trách nhiệm: ETHICS.md.
 Quyền riêng tư (thứ gì ở lại trên máy bạn, backend đám mây nhận được gì): PRIVACY.md. Báo cáo bảo mật: SECURITY.md. Thay đổi: CHANGELOG.md.
 
-<!-- i18n-source: README.md sha256:fe1738cc9a86 -->
+<!-- i18n-source: README.md sha256:b9d9d039f463 -->

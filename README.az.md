@@ -21,7 +21,7 @@ tutur, nə qədər çəkir, lisenziyası nədir) və standart səsdən başlayar
 soruşur. Sonra quraşdırır, nümunə dublyaj hazırlayır və proqramın pəncərəsini açır.
 İlk addımlar və tez-tez rast gəlinən problemlər, sadə dillə (ingiliscə): **[docs/getting-started.md](docs/getting-started.md)**.
 
-**Lisenziyalar qısaca:** kod Apache-2.0. Standart modellər: Supertonic 3 səsi OpenRAIL-M ilə (istifadə məhdudiyyətləri, bir dəfə qəbul edilir); Opus-MT və türkcə söz vaxtı modeli CC BY 4.0 ilə (müəllifi göstərmək mütləqdir, NOTICE); FFmpeg yığımı GPL-3.0 (ayrıca proqram). Yalnız qeyri-kommersiya istifadəsi üçün və standart olaraq söndürülü: CrisperWhisper 2.0, XTTS-v2 və fr / de / es / it üçün WhisperX söz vaxtı modelləri. Bu repoda heç bir model çəkisi yoxdur ([THIRD_PARTY.md](THIRD_PARTY.md)).
+**Lisenziyalar qısaca:** kod Apache-2.0. Standart modellər: Supertonic 3 səsi OpenRAIL-M ilə (istifadə məhdudiyyətləri, bir dəfə qəbul edilir); Opus-MT və türkcə söz vaxtı modeli CC BY 4.0 ilə (müəllifi göstərmək mütləqdir, NOTICE); TinyASR (Apache-2.0); FFmpeg yığımı GPL-3.0 (ayrıca proqram). Yalnız qeyri-kommersiya istifadəsi üçün və standart olaraq söndürülü: CrisperWhisper 2.0, XTTS-v2 və fr / de / es / it üçün WhisperX söz vaxtı modelləri. Bu repoda heç bir model çəkisi yoxdur ([THIRD_PARTY.md](THIRD_PARTY.md)).
 
 ## Sürətli quraşdırma
 
@@ -48,7 +48,7 @@ Azərbaycan dilinə dublyaj hələ yoxdur, çünki səs mühərrikləri azərbay
 ## Necə işləyir
 
 1. **Səs:** FFmpeg səsi çıxarır; əlavə Demucs (MIT) danışığı fondan ayırır.
-2. **Danışıqdan mətnə:** faster-whisper large-v3-turbo (MIT) və wav2vec2 CTC ilə söz vaxtları (ingiliscə MIT, türkcə CC BY 4.0); əlavə CrisperWhisper 2.0 (qeyri-kommersiya) və başqa mühərriklər.
+2. **Danışıqdan mətnə:** standart olaraq TinyASR (Telegram, Apache-2.0; prosessorda işləyir və söz vaxtlarını özü verir) (kitabxanası quraşdırıla bilirsə); CrisperWhisper 2.0 (qeyri-kommersiya) quraşdırmısınızsa, onun yerinə o; TinyASR istifadə oluna bilmədikdə və ya dili dəstəkləmədikdə faster-whisper large-v3-turbo (MIT) və wav2vec2 CTC ilə söz vaxtları (ingiliscə MIT, türkcə CC BY 4.0); başqa mühərriklər də var. TinyASR dil modeli iş tələb etdikdə endirilir (sabit ünvan, sha256, adı və ölçüsü ekranda).
 3. **Danışanlar:** 3D-Speaker CAM++ (Apache-2.0) və cinsi tanıyan model (Apache-2.0) hər danışana bir AI səsi seçir.
 4. **Tərcümə:** Codex CLI və ya Claude Code CLI quraşdırılıb və hesaba girilibsə onlar, yoxsa yerli Opus-MT ingiliscədən türkcəyə (CC BY 4.0); API arxa ucları əlavədir.
 5. **Səs və vaxtlama:** standart Supertonic 3 (OpenRAIL-M), əlavə VoxCPM2 (Apache-2.0) və ya XTTS-v2 (qeyri-kommersiya); hər cümlə orijinal hissənin vaxtına doğru ən çox 1,25 dəfə sürətlənir, qalanını videonun vaxtı qarşılayır, ona görə də dublyaj orijinaldan uzun ola bilər.
@@ -67,7 +67,7 @@ Azərbaycan dilinə dublyaj hələ yoxdur, çünki səs mühərrikləri azərbay
 
 ## Məhdudiyyətlər
 
-- CrisperWhisper (əlavə mühərrik 13) olmadan faster-whisper çin və yapon dillərində danışığı ötürə və ya deyilməyən mətn uydura bilər (müşahidə edilib: çincə klipin ilk ≈ 10 saniyəsi itdi; bir qışqırıq uzun "ああ…" sətrinə çevrildi).
+- TinyASR üst-üstə düşən və ya çox sürətli danışıqda sözləri buraxa bilər; tərəddüd səslərini və təkrarları yazmır. faster-whisper istifadə olunduqda (siz seçdikdə və ya `auto` ona keçdikdə) çin və yapon dillərində danışığı ötürə və ya deyilməyən mətn uydura bilər (müşahidə edilib: çincə klipin ilk ≈ 10 saniyəsi itdi; bir qışqırıq uzun "ああ…" sətrinə çevrildi).
 - CI yalnız CPU-nu sınayır; GPU yolu 4 GB Pascal kartında əl ilə işlədilib. Yeni kartlar (RTX 50), Linux və macOS sınanmayıb; quraşdırılan GPU kitabxanalarında Pascal-dan RTX 50-yə qədər nüvələr var, Maxwell isə CPU profilindən istifadə edir ([GPU dəstəyi cədvəli, ingiliscə](docs/installation.md#1-system-requirements)).
 - Oflayn tərcüməçi yalnız ingiliscədən türkcəyə çevirir; başqa dil cütləri üçün Codex / Claude Code CLI və ya API arxa ucu lazımdır.
 - İngilis və türk dilindən başqa mənbə dilləri üçün söz vaxtları: yapon və çin dilləri `scripts/kur.ps1 -Adim hizalama-diller` ilə, digərləri `DUBLAJ_CEVRIMICI=1` ilə bir dəfə işlətdikdən sonra.
@@ -128,4 +128,4 @@ Yalnız bu repozitoriyanın sənədlərində yazılmış əmrləri işə salın;
 Kod: Apache-2.0 (LICENSE). Xarici hissələr və onların lisenziyaları: THIRD_PARTY.md. Məsuliyyətli istifadə: ETHICS.md.
 Məxfilik (kompüterinizdə nə qalır, bulud arxa ucu nə alır): PRIVACY.md. Təhlükəsizlik bildirişləri: SECURITY.md. Dəyişikliklər: CHANGELOG.md.
 
-<!-- i18n-source: README.md sha256:fe1738cc9a86 -->
+<!-- i18n-source: README.md sha256:b9d9d039f463 -->

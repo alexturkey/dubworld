@@ -18,11 +18,17 @@ redistribute and must not let a user cross a licence line without noticing.
   segment subtitles, CQ 26 ([ADR 0011](0011-video-encoder-selection.md)).
 - Where the most-proven component has a non-commercial licence, `auto` prefers it **only when the user installed it
   with an explicit acceptance flag**; otherwise the nearest permissive alternative is used (CrisperWhisper Turbo →
-  `faster_whisper_ctc`: faster-whisper text + shared CTC word times, [ADR 0005](0005-ctc-forced-alignment-only-time-source.md)).
+  `tinyasr` when its library can be installed, Apache-2.0, CPU, word times from the engine; if TinyASR cannot be used or does not cover the language, or
+  detection on short speech is unsure, `faster_whisper_ctc`: faster-whisper text + shared CTC word times,
+  [ADR 0005](0005-ctc-forced-alignment-only-time-source.md)). A fallback is logged; an explicitly chosen engine is never
+  swapped.
   An explicitly chosen `faster-whisper` keeps Whisper's own word times; a missing CTC model stops the job with the
   install step instead of falling back to them ([timing-sources.md](../engineering/timing-sources.md) §2).
 - Weights are never stored in the repository. Models are downloaded at pinned commits with SHA-256 checks
   (`scripts/modelleri_indir.py`, `scripts/modeller.json`).
+- **No unchecked downloads.** A download during a job is within this rule only if the file is on the fixed list
+  (`scripts/modeller.json`), is verified by sha256, and its name and size are shown. TinyASR language models are fetched
+  this way when a job needs them; `dubla tinyasr-indir` fetches them in advance.
 - First use of a non-commercial or conditional engine requires an explicit acceptance (`lisans_onayi.py`: CLI flag,
   interactive prompt, GUI checkbox, web confirmation or `DUBLAJ_LISANS_ONAY=1`). One gate (`kapi_adlar`) for every
   entry point: `dubla <video>`, `dubla transkript`, every stage command (`dubla seslendir`, `dubla yaziya-dok` …),

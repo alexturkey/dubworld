@@ -120,9 +120,10 @@ marker line on success.
 | 1 | `uv` | yes | downloads uv 0.13.5 (sha256-pinned ZIP) to `runtime_assets/araclar/uv` | network | `UV_OK` |
 | 2 | `python` | yes | `uv python install 3.11.14 --no-bin` into `runtime_assets/python` | 1 | `PYTHON_OK` |
 | 3 | `paketler` | yes | detects the profile, creates `.venv`, installs `requirements/gpu.txt` or `cpu.txt` with `--require-hashes`, then this package with `--no-deps -e .` (commands `dubla`, `dubla-gui`, `dubla-web`, `dubla-telegram`) | 2 | `PAKETLER_OK` |
-| 4 | `modeller` | yes | `scripts/modelleri_indir.py --adim supertonic,ceviri,stt,hizalama,konusmaci,ffmpeg` (section 6) | 3 | `MODELLER_OK` |
+| 4 | `modeller` | yes | `scripts/modelleri_indir.py --adim supertonic,ceviri,stt,hizalama,konusmaci,ffmpeg`, then `--adim tinyasr` (library and detection files; if they cannot be fetched now, setup goes on) (section 6) | 3 | `MODELLER_OK` |
 | 5 | `demucs`, `youtube`, `parakeet` | no | hash-locked add-ons into `.venv` (`requirements/ek_<name>.txt`; on the CPU profile `ek_<name>_cpu.txt` when present); `demucs` also downloads the `htdemucs` weight (≈ 84 MB, sha256), `parakeet` its model | 3 | `<NAME>_OK` |
 | 5b | `hizalama-diller` | no | CTC word-timing models for Japanese and Chinese sources (`modelleri_indir.py --adim hizalama-diller`, ≈ 2.5 GB, Apache-2.0) | 3 | `HIZALAMA-DILLER_OK` |
+| 5c | `tinyasr` | no | TinyASR library and detection files, on their own (step 4 already fetches them; `modelleri_indir.py --adim tinyasr`; pinned address, sha256, size) | 3 | `TINYASR_OK` |
 | 6 | `akilli-kare`, `galeri`, `telegram` | no | add-ons into `.venv` from `requirements/ek_<name>.txt` (hash-locked) | 3 | `<NAME>_OK` |
 | 6b | `telegram-sunucu` | no | local Telegram Bot API server for delivery up to 2000 MB (`dubla-telegram sunucu kur`: Docker if installed, otherwise a build of the official source, inside WSL on Windows); needs `TELEGRAM_API_ID` / `TELEGRAM_API_HASH` in `.env` ([recipe](tarifler/telegram_buyuk_dosya.md)); also runs `telegram` | 6, Docker or WSL | `TELEGRAM_SUNUCU_OK` |
 | 7 | `tts-xtts` | no | separate environment for XTTS v2 (section 5), requires `-TicariOlmayanKabul` | 3 | `XTTS_OK` |
@@ -142,7 +143,7 @@ one environment.
 
 | Environment | Location | Python | Lock / pin | Used by | Why separate | Size | Created by |
 |---|---|---|---|---|---|---|---|
-| **Main** | `.venv/` | 3.11.14 (uv) | `requirements/gpu.txt` or `cpu.txt` (hash), add-ons `requirements/ek_*.txt` | CLI, GUI, web, Telegram bot, faster-whisper, WhisperX, CTC word alignment, Opus-MT, Supertonic, 3D-Speaker, gender classifier, Demucs, Parakeet, yt-dlp, gallery-dl, OpenCV | – (base) | ≈ 7.8 GB GPU, ≈ 3.8 GB CPU | `-Adim paketler` |
+| **Main** | `.venv/` | 3.11.14 (uv) | `requirements/gpu.txt` or `cpu.txt` (hash), add-ons `requirements/ek_*.txt` | CLI, GUI, web, Telegram bot, TinyASR (separate process), faster-whisper, WhisperX, CTC word alignment, Opus-MT, Supertonic, 3D-Speaker, gender classifier, Demucs, Parakeet, yt-dlp, gallery-dl, OpenCV | – (base) | ≈ 7.8 GB GPU, ≈ 3.8 GB CPU | `-Adim paketler` |
 | **XTTS v2** | `runtime_assets/tts_motorlari/xtts/venv/` | 3.11.14 (uv) | `requirements/xtts_venv_gpu.txt` / `xtts_venv_cpu.txt` (hash, PyTorch included) | `ses.motor = xtts` (called as a subprocess through `DUBLAJ_XTTS_PYTHON`, written to `.env`) | keeps `coqui-tts` and its ≈ 80-package dependency tree, and the non-commercial engine, out of the locked main environment | not measured | `-Adim tts-xtts -TicariOlmayanKabul` |
 | **CrisperWhisper Turbo runtime (WSL)** | `runtime_assets/transkripsiyon_motorlari/crisperwhisper_turbo_ct2/.venv_wsl_ct2/` (Linux venv inside WSL2) | 3.12 (Ubuntu 24.04 system Python) | `src/dublaj_hatti/bolum_20_transkripsiyon/crisperwhisper_turbo_ct2_motoru/requirements/requirements_wsl_ct2.lock.txt` (pinned versions, no hashes; `pip check` must pass) | `transkripsiyon.motor = crisperwhisper_turbo_ct2` | the CTranslate2 fork `ctranslate2-crisperwhisper` ships Linux wheels only; CUDA comes from pip `nvidia-cublas-cu12` 12.9 | ≈ 1 GB (estimate) | `-Adim crisper` |
 | **CrisperWhisper conversion (WSL)** | `runtime_assets/transkripsiyon_motorlari/stt_repo/.venv/` | Ubuntu Python (3.10–3.12 per sister repo) | sister STT repository `requirements.txt` + PyTorch cu126 | one-time download and CTranslate2 conversion of the model; not used at run time | conversion needs PyTorch + Transformers; Linux cu128 wheels lack Pascal kernels, so cu126 is used | ≈ 3 GB + model 3.2 GB | `-Adim crisper` (sister installer) |
@@ -167,7 +168,7 @@ environment can be removed alone without touching `.venv`.
   license, source). `python scripts/modelleri_indir.py --liste` prints it. No weights are stored in the repository.
 - **Default steps:** `supertonic` (≈ 0.40 GB), `ceviri` Opus-MT en→tr (≈ 0.47 GB), `stt` faster-whisper
   large-v3-turbo (≈ 1.62 GB), `hizalama` wav2vec2 CTC en + tr (≈ 1.64 GB), `konusmaci` 3D-Speaker + gender classifier
-  (≈ 1.29 GB), `ffmpeg` (≈ 0.12 GB ZIP). Optional: `parakeet`, `crisper` (configuration file only; the weights come
+  (≈ 1.29 GB), `ffmpeg` (≈ 0.12 GB ZIP), `tinyasr` library and detection files (about 8 MB). Optional: `parakeet`, `crisper` (configuration file only; the weights come
   through the sister repository).
 - **Where:** `runtime_assets/model_cache/` (Hugging Face cache layout with `refs/main` written for offline lookup),
   `runtime_assets/tts_motorlari/`, `runtime_assets/ffmpeg/`, `runtime_assets/indirilen/`. The downloader refuses a
@@ -176,10 +177,17 @@ environment can be removed alone without touching `.venv`.
   `<name>.part`, size and sha256 are checked, then it is moved into place. A mismatch deletes the partial file and
   stops with the expected and received hash. Correct existing files are skipped.
 - **Offline at run time:** the CLI sets `HF_HUB_OFFLINE=1` and points `HF_HOME` / `TORCH_HOME` to
-  `runtime_assets/model_cache`; nothing is downloaded during a job. `DUBLAJ_CEVRIMICI=1` allows run-time downloads
+  `runtime_assets/model_cache`; nothing is downloaded during a job, with one exception, the TinyASR files (below).
+  `DUBLAJ_CEVRIMICI=1` allows run-time downloads
   (needed only for engines whose models are not in the manifest). A missing Demucs weight or CTC model stops the job
   before that stage starts, with the install step in the message (for an automatic source language: right after
   language detection, before transcription).
+- **TinyASR (default speech-to-text engine when CrisperWhisper Turbo is not installed and its library can be installed):** installation fetches only the
+  library and the speech and language detection files. A language model (about 31–40 MB per language group) is downloaded
+  when a job needs it, from a fixed address with sha256 and size checks, and its name and size are shown. To fetch in
+  advance for offline use: `dubla tinyasr-indir --dil tr,en` (or `--hepsi`, about 1.2 GB). If a file cannot be fetched,
+  `auto` falls back to faster-whisper + CTC with a warning; an explicitly chosen `tinyasr` stops and names the command.
+  Details: [motorlar/tinyasr.md](motorlar/tinyasr.md).
 - **Air-gapped machine (not tested):** install on a connected machine at the same absolute path, then copy the whole
   repository folder. The environment stores absolute paths (`.venv/pyvenv.cfg`); a different path requires re-running
   `-Adim python,paketler`, which needs the wheel cache (`runtime_assets/onbellek/uv`) and `UV_OFFLINE=1` without
@@ -193,6 +201,7 @@ environment can be removed alone without touching `.venv`.
 | `hizalama-diller` | wav2vec2 CTC models for Japanese and Chinese sources (other source languages: `DUBLAJ_CEVRIMICI=1`; WhisperX's fr/de/es/it defaults are CC BY-NC 4.0) | `runtime_assets/model_cache/huggingface/` | Apache-2.0 | – |
 | `youtube` | yt-dlp (URL input) | `.venv` | Unlicense; only content you own or may download (ETHICS.md) | – |
 | `parakeet` | sherpa-onnx + Parakeet Unified EN 0.6B INT8 (English, CPU) | `.venv`, `runtime_assets/model_cache/` | NVIDIA Open Model License (commercial use with conditions) | – |
+| `tinyasr` | TinyASR speech recognition (CPU): library + speech and language detection files (about 8 MB); language models come when a job needs them or with `dubla tinyasr-indir` | `runtime_assets/model_cache/tinyasr/` | Apache-2.0 (code and weights) | – |
 | `akilli-kare` | OpenCV headless (`video.akilli_kare`) | `.venv` | Apache-2.0 | – |
 | `galeri` | gallery-dl (called only as a separate process) | `.venv` | GPL-2.0-only; never imported | – |
 | `telegram` | python-telegram-bot (remote control bot, token only in `.env`) | `.venv` | LGPL-3.0-only, used unmodified as a library | – |
@@ -202,7 +211,7 @@ environment can be removed alone without touching `.venv`.
 | `voxcpm2` | sister TTS repository at a pinned commit and its installer (model, CUDA 12.8 runtime DLLs, prebuilt engine, Python packages) | `runtime_assets/tts_motorlari/voxcpm2/` | per THIRD_PARTY.md | – |
 | `tts-ema` | EMA Lightning 1.1.0 + normalizer-tr, pinned weights, locally exported ONNX (`ses.motor = ema_lightning`) | `.venv`, `runtime_assets/tts_motorlari/ema_lightning/` | Apache-2.0 (code and weights); one synthetic voice, keep the AI label | – |
 
-**One question at the end (CrisperWhisper Turbo).** When `kur.cmd` / `kur.ps1` runs with the default steps in an interactive window on a machine with an NVIDIA card and WSL2, it asks one question after the `kontrol` step: install CrisperWhisper Turbo under its non-commercial licence? [E/h] (E = yes, h = no). A licence summary and the size (about 7 GB) are printed first. Yes runs the `crisper` step as if `-TicariOlmayanKabul` was given; no (or Enter) means faster-whisper is used. Nothing is asked when `-Adim` is given, in CI, with `-NonInteractive`, when input is redirected, or when Turbo is already installed.
+**One question at the end (CrisperWhisper Turbo).** When `kur.cmd` / `kur.ps1` runs with the default steps in an interactive window on a machine with an NVIDIA card and WSL2, it asks one question after the `kontrol` step: install CrisperWhisper Turbo under its non-commercial licence? [E/h] (E = yes, h = no). A licence summary and the size (about 7 GB) are printed first. Yes runs the `crisper` step as if `-TicariOlmayanKabul` was given; no (or Enter) means TinyASR is used if its library can be installed, otherwise faster-whisper. Nothing is asked when `-Adim` is given, in CI, with `-NonInteractive`, when input is redirected, or when Turbo is already installed.
 
 Prerequisites of the steps that use other repositories:
 

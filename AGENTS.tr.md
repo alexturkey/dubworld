@@ -38,7 +38,7 @@ PowerShell'de çalıştırın. Buradakilerin hiçbiri kullanıcıya sorulmaz.
 | Windows 10/11, 64 bit | `[Environment]::Is64BitOperatingSystem; (Get-CimInstance Win32_OperatingSystem).Caption` | `True` ve bir Windows 10 ya da 11 adı | Linux / macOS için kurulum betiği yok ve denenmedi: kullanıcıya söyleyin; yine de denemek isterse yalnız `docs/kurulum.md` 11. bölümü izleyin |
 | Disk alanı | kurulum klasöründe `[math]::Floor((Get-Item .).PSDrive.Free / 1GB)` (yeni klasör için üst klasörde, ör. `C:\`) | NVIDIA GPU ile ≥ 22, GPU'suz ≥ 14 (`kur.ps1`'in uyardığı eşiklerle aynı) | kullanıcıya kaç GB boşaltması gerektiğini söyleyin ya da başka sürücüye kurun |
 | Donanım profili | `nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader` | bir satır = GPU profili; hata = CPU profili | yapılacak bir şey yok: `kur.ps1` aynı kararı verir. Kullanıcıya hangi profili istediğini asla sormayın |
-| İnternet | `Test-NetConnection huggingface.co -Port 443 -InformationLevel Quiet` | `True` | yalnız kurulum sırasında gerekir; kullanıcıdan bağlanmasını isteyin |
+| İnternet | `Test-NetConnection huggingface.co -Port 443 -InformationLevel Quiet` | `True` | kurulum sırasında, sonra da bir TinyASR dil modeli ilk kez gerektiğinde gerekir (`dubla tinyasr-indir` önceden indirir); kullanıcıdan bağlanmasını isteyin |
 | git | `git --version` | bir sürüm | gerekmez: 1. adımdaki ZIP yolunu kullanın |
 
 ## 1. Kodu alın
@@ -77,15 +77,16 @@ hizmeti: veri bilgisayardan çıkar, kullanıcının kendi hesabı ve anahtarı)
 
 | Parça | Ne yapar | `-Adim` adımı | Disk | Süre | Lisans |
 |---|---|---|---|---|---|
-| Temel (her zaman) | konuşmadan metne (faster-whisper large-v3-turbo + CTC kelime zamanı en, tr), çevrimdışı İngilizce→Türkçe çeviri (Opus-MT), varsayılan ses Supertonic 3, konuşmacı ve cinsiyet tespiti, FFmpeg | varsayılan adımlar | başlamak için 22 GB boş (GPU) / 14 GB (CPU); ölçülen kullanım ≈ 14,6 GB (GPU) | ≈ 44 dk GPU, ≈ 38 dk CPU, ölçüldü | Supertonic: **şartlı** (OpenRAIL-M); Opus-MT ve tr CTC modeli: **atıf** (CC BY 4.0); gerisi ticari serbest |
+| Temel (her zaman) | konuşmadan metne (kütüphanesi kurulabiliyorsa varsayılan TinyASR; yedek faster-whisper large-v3-turbo + CTC kelime zamanı en, tr), çevrimdışı İngilizce→Türkçe çeviri (Opus-MT), varsayılan ses Supertonic 3, konuşmacı ve cinsiyet tespiti, FFmpeg | varsayılan adımlar | başlamak için 22 GB boş (GPU) / 14 GB (CPU); ölçülen kullanım ≈ 14,6 GB (GPU) | ≈ 44 dk GPU, ≈ 38 dk CPU, ölçüldü | Supertonic: **şartlı** (OpenRAIL-M); Opus-MT ve tr CTC modeli: **atıf** (CC BY 4.0); gerisi ticari serbest |
 | Ses temizliği | yazıya dökmeden önce konuşmayı müzik ve gürültüden ayırır | `demucs` | ≈ 84 MB ağırlık | kayıt yok | ticari serbest (MIT) |
 | EMA Lightning sesi | ikinci ses, yalnız Türkçe, tek sentetik konuşmacı, GPU ya da işlemci | `tts-ema` | ≈ 0,12 GB | kayıt yok | ticari serbest (Apache-2.0) |
 | VoxCPM2 sesi | ses tasarımı ve klonlamalı çok dilli ses; NVIDIA GPU, git ister; kurulunca `ses.motor = auto` onu kullanır | `voxcpm2` | ≈ 3,7 GB indirme | kayıt yok | ticari serbest (Apache-2.0) |
 | XTTS v2 sesi (kullanımdan kalkıyor; VoxCPM2 metinsiz klonlar) | çok dilli ses klonlama, ayrı ortam | `tts-xtts` + `-TicariOlmayanKabul` | 3–8 GB (tahmin, ölçülmedi) | kayıt yok | **NC** (CPML) |
 | Ek kaynak dilleri ja, zh | Japonca ve Çince kaynak için kelime zamanı | `hizalama-diller` | ≈ 2,5 GB | kayıt yok | ticari serbest (Apache-2.0) |
-| Kaynak dilleri fr, de, es, it | kelime zamanı modelleri ilk kullanımda iner (bir kez `DUBLAJ_CEVRIMICI=1`) | yok | dil başına | kayıt yok | **NC** (CC BY-NC 4.0) |
+| Kaynak dilleri fr, de, es, it | yalnız Whisper motorları için (TinyASR kelime zamanını kendi verir): kelime zamanı modelleri ilk kullanımda iner (bir kez `DUBLAJ_CEVRIMICI=1`) | yok | dil başına | kayıt yok | **NC** (CC BY-NC 4.0) |
 | Parakeet | işlemcide İngilizce konuşmadan metne | `parakeet` | ≈ 0,7 GB | kayıt yok | **şartlı** (NVIDIA Open Model License) |
 | CrisperWhisper Turbo | birebir (verbatim) konuşmadan metne; WSL2 + NVIDIA, git ister | `crisper` + `-TicariOlmayanKabul` | ≈ 7 GB | kayıt yok | **NC** |
+| TinyASR | CrisperWhisper Turbo kurulu değilse ve kütüphanesi kurulabiliyorsa işlemcide varsayılan konuşmadan metne (64 bit Windows, 73 dil); dil modelleri iş gerektirdiğinde iner | varsayılan adımlar (kütüphane ve algılama dosyaları) | ≈ 8 MB, ayrıca dil grubu başına ≈ 31–40 MB | kayıt yok | ticari serbest (Apache-2.0) |
 | Codex / Claude Code / API çevirisi | daha iyi çeviri ve başka dil çiftleri | yok (`ceviri.arka_uc = auto` kurulu ve girişli CLI'yi kullanır) | yok | yok | **hizmet şartları** |
 | Akıllı kare | videodaki siyah bantları kırpar | `akilli-kare` | küçük | kayıt yok | ticari serbest (Apache-2.0) |
 | Bağlantıdan indirme | bağlantıdan video indirir (yalnız kullanıcının hakkı olan içerik) | `youtube` | küçük | kayıt yok | yt-dlp Unlicense + sitenin şartları |
@@ -138,6 +139,9 @@ Donanım kademeleri (makineyle ne değişir; her hücre kanıtıyla: [docs/donan
 | NVIDIA GPU yok | işlemci, `int8` (kod: işlemcide int8'e çözülür) | Supertonic (işlemci); EMA Lightning `ses.ema_cihaz = cpu` ile | GPU kilidi yok; işlemci-ağır kilit 2 işe izin verir |
 | NVIDIA 4 GB (Pascal sm_61, ölçüldü) | GPU; `auto` bu kartta `int8`'e çözülür (ölçüldü); WhisperX batch 1 | Supertonic; EMA Lightning `auto`; VoxCPM2 sığar (kardeş repo) | aynı anda 1 GPU işi (kilit kapasitesi 1) |
 | NVIDIA 6 GB ve üstü | GPU; `auto` yalnız kart bildiriyorsa `float16` verir (Volta ve sonrası), Pascal `int8` kalır | bütün sesler | yine 1 GPU işi; daha büyük batch: kayıt yok |
+
+`transkripsiyon.motor = auto` ve CrisperWhisper Turbo kurulu değilse konuşmadan metne, TinyASR kütüphanesi kurulabilen her makinede işlemcide çalışır
+(TinyASR); Konuşmadan metne sütunu Whisper motorları içindir.
 
 4 GB seçimleri kodun küçük kartta yaptığıdır, büyük kartlar için kural değildir.
 

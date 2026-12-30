@@ -5,15 +5,21 @@
 
 Kurallar: yalnız https; dosya önce `.part` olarak iner, sha256 ve boyut tutarsa yerine konur; doğru dosya
 varsa atlanır; yarım `.part` Range ile kaldığı yerden sürer (yeniden çalıştırılabilir). Hiçbir ağırlık repoda değildir; hepsi asıl kaynağından iner.
+`gz` alanı olan kayıtta adres sıkıştırılmış dosyadır: o da sha256 + boyutla doğrulanır, açılan dosya yeniden doğrulanır.
+Aynı dosyayı iki süreç aynı anda isterse biri indirir, öteki bekler (dosya başına süreçler arası kilit).
 Yalnız standart kütüphane kullanır.
 """
 
 from __future__ import annotations
 
 import argparse
+import contextlib
+import gzip
 import hashlib
+import http.client
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -41,9 +47,17 @@ def sha256_dosya(yol: Path) -> str:
     return ozet.hexdigest()
 
 
+def _coz(yol: Path) -> Path:
+    """resolve(); Windows'ta klasör o anda başka iş parçacığınca oluşturuluyorsa sonuç `\\\\?\\` önekli gelebilir."""
+    cozulen = str(yol.resolve())
+    if cozulen.startswith("\\\\?\\") and cozulen[5:6] == ":":
+        cozulen = cozulen[4:]
+    return Path(cozulen)
+
+
 def _guvenli_hedef(kok: Path, goreli: str) -> Path:
-    hedef = (kok / goreli).resolve()
-    taban = (kok / "runtime_assets").resolve()
+    hedef = _coz(kok / goreli)
+    taban = _coz(kok / "runtime_assets")
     # Path.relative_to: önek karşılaştırması "runtime_assets_kotu/..." gibi kardeş klasörü kaçırmaz.
     try:
         hedef.relative_to(taban)
@@ -139,29 +153,100 @@ def akit(url: str, gecici: Path, boyut: int, acici=None, *, yeniden_denenen: boo
         raise OSError(f"bağlantı erken kesildi ({gecici.stat().st_size}/{boyut} bayt): {url}")  # .part korunur, yeniden denenir
 
 
-def indir(kayit: dict, kok: Path) -> str:
-    url = https_dogrula(kayit["url"])
-    hedef = _guvenli_hedef(kok, kayit["hedef"])
-    if hedef.is_file() and hedef.stat().st_size == kayit["boyut"] and sha256_dosya(hedef) == kayit["sha256"]:
-        return "var"
-    hedef.parent.mkdir(parents=True, exist_ok=True)
-    gecici = hedef.with_name(hedef.name + ".part")
+@contextlib.contextmanager
+def dosya_kilidi(yol: Path, bildir_saniye: float = 15.0):
+    """Süreçler arası kilit: `yol` dosyasının ilk baytı. Süreç ölünce işletim sistemi bırakır (bayat kilit kalmaz)."""
+    with open(yol, "a+b") as dosya:
+        son = time.monotonic()
+        while True:
+            try:
+                if os.name == "nt":
+                    import msvcrt
+
+                    dosya.seek(0)
+                    msvcrt.locking(dosya.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+
+                    fcntl.flock(dosya.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except OSError:
+                if time.monotonic() - son > bildir_saniye:
+                    print(f"    başka bir süreç indiriyor, bekleniyor: {yol.stem}", flush=True)
+                    son = time.monotonic()
+                time.sleep(0.2)
+        try:
+            yield
+        finally:
+            if os.name == "nt":
+                dosya.seek(0)
+                msvcrt.locking(dosya.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                fcntl.flock(dosya.fileno(), fcntl.LOCK_UN)
+
+
+def _dogru(yol: Path, kayit: dict) -> bool:
+    return yol.is_file() and yol.stat().st_size == kayit["boyut"] and sha256_dosya(yol) == kayit["sha256"]
+
+
+def _al(url: str, gecici: Path, beklenen: dict, ad: str) -> None:
+    """`url` -> `gecici` (.part); 3 deneme; sha256 ve boyut tutmazsa .part silinir."""
     for deneme in range(1, 4):
         try:
-            akit(url, gecici, kayit["boyut"])
+            akit(url, gecici, beklenen["boyut"])
             break
         except BoyutAsildi as hata:
             gecici.unlink(missing_ok=True)
             raise SystemExit(str(hata)) from None
-        except OSError as hata:
+        except (OSError, http.client.HTTPException) as hata:
             if deneme == 3:
                 raise SystemExit(f"indirilemedi ({hata}); yarım dosya korundu, yeniden çalıştırınca kaldığı yerden sürer: {url}") from hata
             time.sleep(5 * deneme)
     gelen = sha256_dosya(gecici)
-    if gelen != kayit["sha256"] or gecici.stat().st_size != kayit["boyut"]:
+    if gelen != beklenen["sha256"] or gecici.stat().st_size != beklenen["boyut"]:
         gecici.unlink(missing_ok=True)
-        raise SystemExit(f"sha256 tutmadı: {kayit['hedef']}\n  beklenen {kayit['sha256']}\n  gelen    {gelen}")
-    os.replace(gecici, hedef)
+        raise SystemExit(f"sha256 tutmadı: {ad}\n  beklenen {beklenen['sha256']}\n  gelen    {gelen}")
+
+
+def _gz_ac(kaynak: Path, hedef: Path, kayit: dict) -> None:
+    """Doğrulanmış .gz'yi `hedef`e açar; manifest boyutunu aşan ya da sha256'sı tutmayan çıktı silinir."""
+    toplam = 0
+    with gzip.open(kaynak, "rb") as giris, open(hedef, "wb") as cikti:
+        for parca in iter(lambda: giris.read(1 << 20), b""):
+            toplam += len(parca)
+            if toplam > kayit["boyut"]:
+                break
+            cikti.write(parca)
+    if toplam != kayit["boyut"] or sha256_dosya(hedef) != kayit["sha256"]:
+        hedef.unlink(missing_ok=True)
+        kaynak.unlink(missing_ok=True)
+        raise SystemExit(f"açılan dosya sha256/boyut tutmadı: {kayit['hedef']}")
+
+
+def indir(kayit: dict, kok: Path) -> str:
+    url = https_dogrula(kayit["url"])
+    hedef = _guvenli_hedef(kok, kayit["hedef"])
+    if not re.fullmatch(r"[0-9a-f]{64}", kayit["sha256"]):
+        raise SystemExit(f"sha256 henüz yayımlanmadı, indirilmez: {kayit['hedef']} (manifest değeri: {kayit['sha256']!r})")
+    if _dogru(hedef, kayit):
+        return "var"
+    hedef.parent.mkdir(parents=True, exist_ok=True)
+    # Kilit .part'tan yerine koymaya kadar bütün adımı kapsar; kilidi alan son dosyayı yeniden denetler.
+    with dosya_kilidi(hedef.with_name(hedef.name + ".kilit")):
+        if _dogru(hedef, kayit):
+            return "var"
+        gecici = hedef.with_name(hedef.name + ".part")
+        gz = kayit.get("gz")
+        inecek = (gz or kayit)["boyut"]
+        print(f"    indiriliyor: {hedef.name} ({inecek / 1e6:.1f} MB)", flush=True)
+        if gz:
+            arsiv = hedef.with_name(hedef.name + ".gz.part")
+            _al(url, arsiv, gz, kayit["hedef"])
+            _gz_ac(arsiv, gecici, kayit)
+            arsiv.unlink()
+        else:
+            _al(url, gecici, kayit, kayit["hedef"])
+        os.replace(gecici, hedef)
     return "indi"
 
 

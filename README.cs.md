@@ -21,7 +21,7 @@ trvá instalace, jakou má licenci) a počínaje výchozím hlasem se zeptá, zd
 Pak vše nainstaluje, udělá ukázkový dabing a otevře okno programu.
 První kroky a časté problémy, jednoduše vysvětlené (anglicky): **[docs/getting-started.md](docs/getting-started.md)**.
 
-**Licence v kostce:** kód Apache-2.0. Výchozí modely: hlas Supertonic 3 pod OpenRAIL-M (omezení použití, souhlas jednou); Opus-MT a turecký model časů slov pod CC BY 4.0 (povinné uvedení autora, NOTICE); build FFmpeg GPL-3.0 (samostatný program). Jen pro nekomerční použití a ve výchozím stavu vypnuté: CrisperWhisper 2.0, XTTS-v2 a modely časů slov WhisperX pro fr / de / es / it. Repozitář neobsahuje žádné váhy modelů ([THIRD_PARTY.md](THIRD_PARTY.md)).
+**Licence v kostce:** kód Apache-2.0. Výchozí modely: hlas Supertonic 3 pod OpenRAIL-M (omezení použití, souhlas jednou); Opus-MT a turecký model časů slov pod CC BY 4.0 (povinné uvedení autora, NOTICE); TinyASR (Apache-2.0); build FFmpeg GPL-3.0 (samostatný program). Jen pro nekomerční použití a ve výchozím stavu vypnuté: CrisperWhisper 2.0, XTTS-v2 a modely časů slov WhisperX pro fr / de / es / it. Repozitář neobsahuje žádné váhy modelů ([THIRD_PARTY.md](THIRD_PARTY.md)).
 
 ## Rychlá instalace
 
@@ -48,7 +48,7 @@ Pro dabing do češtiny použijte `--ayar genel.hedef_dil=cs` (překlad do češ
 ## Jak to funguje
 
 1. **Zvuk:** FFmpeg vytáhne zvukovou stopu; volitelný Demucs (MIT) oddělí řeč od pozadí.
-2. **Řeč na text:** faster-whisper large-v3-turbo (MIT) s časy slov z wav2vec2 CTC (angličtina MIT, turečtina CC BY 4.0); volitelně CrisperWhisper 2.0 (nekomerční) a další enginy.
+2. **Řeč na text:** ve výchozím stavu TinyASR (Telegram, Apache-2.0; běží na procesoru a časy slov dává sám) (pokud lze nainstalovat jeho knihovnu); pokud máte nainstalovaný CrisperWhisper 2.0 (nekomerční), použije se místo něj; faster-whisper large-v3-turbo (MIT) s časy slov z wav2vec2 CTC (angličtina MIT, turečtina CC BY 4.0), když TinyASR nelze použít nebo jazyk nepodporuje; k dispozici jsou i další enginy. Jazykový model TinyASR se stáhne, až ho úloha potřebuje (pevná adresa, sha256, zobrazí se název a velikost).
 3. **Mluvčí:** 3D-Speaker CAM++ (Apache-2.0) a model rozpoznání pohlaví (Apache-2.0) přidělí každému mluvčímu jeden AI hlas.
 4. **Překlad:** Codex CLI nebo Claude Code CLI, pokud jsou nainstalované a přihlášené, jinak lokální Opus-MT z angličtiny do turečtiny (CC BY 4.0); API backendy jsou volitelné.
 5. **Hlas a časování:** výchozí Supertonic 3 (OpenRAIL-M), volitelně VoxCPM2 (Apache-2.0) nebo XTTS-v2 (nekomerční); každá replika se zrychlí nejvýš 1,25krát k délce původního úseku a zbytek vyrovná čas videa, takže dabing může být delší než originál.
@@ -67,7 +67,7 @@ Referenční počítač: GPU Pascal 4 GB, Windows 10; metodika a všechny řádk
 
 ## Omezení
 
-- Bez CrisperWhisper (volitelný engine 13) může faster-whisper v čínštině a japonštině vynechat řeč nebo si vymyslet text, který nikdo neřekl (pozorováno: chyběly první ≈ 10 s čínského klipu; z výkřiku se stal dlouhý řádek „ああ…“).
+- TinyASR může při překrývající se nebo velmi rychlé řeči vynechat slova a nezapisuje vycpávkové zvuky ani opakování. Když se použije faster-whisper (na vaši volbu, nebo na něj přejde `auto`), může v čínštině a japonštině vynechat řeč nebo si vymyslet text, který nikdo neřekl (pozorováno: chyběly první ≈ 10 s čínského klipu; z výkřiku se stal dlouhý řádek „ああ…“).
 - CI testuje jen CPU; cesta GPU byla spuštěna ručně na kartě Pascal 4 GB. Nové karty (RTX 50), Linux a macOS nejsou vyzkoušené; instalované knihovny GPU obsahují kernely od Pascalu po RTX 50 a Maxwell používá profil CPU ([tabulka podpory GPU, anglicky](docs/installation.md#1-system-requirements)).
 - Offline překladač umí jen z angličtiny do turečtiny; jiné jazykové páry potřebují Codex / Claude Code CLI nebo API backend.
 - Časy slov pro zdrojové jazyky kromě angličtiny a turečtiny: japonština a čínština přes `scripts/kur.ps1 -Adim hizalama-diller`, ostatní po jednom spuštění s `DUBLAJ_CEVRIMICI=1`.
@@ -128,4 +128,4 @@ Spouštějte jen příkazy uvedené v dokumentech tohoto repozitáře; pokud si 
 Kód: Apache-2.0 (LICENSE). Součásti třetích stran a jejich licence: THIRD_PARTY.md. Odpovědné používání: ETHICS.md.
 Soukromí (co zůstává na vašem počítači, co dostane cloudový backend): PRIVACY.md. Hlášení zranitelností: SECURITY.md. Změny: CHANGELOG.md.
 
-<!-- i18n-source: README.md sha256:fe1738cc9a86 -->
+<!-- i18n-source: README.md sha256:b9d9d039f463 -->

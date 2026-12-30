@@ -21,7 +21,7 @@ componentă (ce face, cât spațiu ocupă, cât durează, ce licență are) și,
 condițiile de utilizare ale componentelor alese. Apoi instalează, face o dublare de probă și deschide fereastra programului.
 Primii pași și problemele frecvente, explicate simplu (în engleză): **[docs/getting-started.md](docs/getting-started.md)**.
 
-**Licențele pe scurt:** codul Apache-2.0. Modele implicite: vocea Supertonic 3 sub OpenRAIL-M (restricții de utilizare, acceptate o dată); Opus-MT și modelul turcesc de timp al cuvintelor sub CC BY 4.0 (atribuire obligatorie, NOTICE); build-ul FFmpeg GPL-3.0 (program separat). Doar pentru uz necomercial și dezactivate implicit: CrisperWhisper 2.0, XTTS-v2 și modelele WhisperX de timp al cuvintelor pentru fr / de / es / it. Depozitul nu conține nicio pondere de model ([THIRD_PARTY.md](THIRD_PARTY.md)).
+**Licențele pe scurt:** codul Apache-2.0. Modele implicite: vocea Supertonic 3 sub OpenRAIL-M (restricții de utilizare, acceptate o dată); Opus-MT și modelul turcesc de timp al cuvintelor sub CC BY 4.0 (atribuire obligatorie, NOTICE); TinyASR (Apache-2.0); build-ul FFmpeg GPL-3.0 (program separat). Doar pentru uz necomercial și dezactivate implicit: CrisperWhisper 2.0, XTTS-v2 și modelele WhisperX de timp al cuvintelor pentru fr / de / es / it. Depozitul nu conține nicio pondere de model ([THIRD_PARTY.md](THIRD_PARTY.md)).
 
 ## Instalare rapidă
 
@@ -48,7 +48,7 @@ Pentru dublare în română folosiți `--ayar genel.hedef_dil=ro` (traducerea î
 ## Cum funcționează
 
 1. **Audio:** FFmpeg extrage sunetul; Demucs (MIT), opțional, separă vorbirea de fundal.
-2. **Vorbire în text:** faster-whisper large-v3-turbo (MIT) cu timpii cuvintelor din wav2vec2 CTC (engleză MIT, turcă CC BY 4.0); opțional CrisperWhisper 2.0 (necomercial) și alte motoare.
+2. **Vorbire în text:** implicit TinyASR (Telegram, Apache-2.0; rulează pe procesor și dă singur timpii cuvintelor) (dacă biblioteca lui poate fi instalată); dacă ați instalat CrisperWhisper 2.0 (necomercial), se folosește acesta în loc; faster-whisper large-v3-turbo (MIT) cu timpii cuvintelor din wav2vec2 CTC (engleză MIT, turcă CC BY 4.0) când TinyASR nu poate fi folosit sau nu acoperă limba; există și alte motoare. Un model de limbă TinyASR se descarcă atunci când o sarcină are nevoie de el (adresă fixă, sha256, numele și mărimea afișate).
 3. **Vorbitori:** 3D-Speaker CAM++ (Apache-2.0) și un model de recunoaștere a genului (Apache-2.0) aleg câte o voce AI pentru fiecare vorbitor.
 4. **Traducere:** Codex CLI sau Claude Code CLI dacă sunt instalate și autentificate, altfel Opus-MT local din engleză în turcă (CC BY 4.0); backend-urile API sunt opționale.
 5. **Voce și sincronizare:** implicit Supertonic 3 (OpenRAIL-M), opțional VoxCPM2 (Apache-2.0) sau XTTS-v2 (necomercial); fiecare replică e accelerată cel mult de 1,25 ori spre durata segmentului original, iar restul îl preia timpul video, așa că dublajul poate ieși mai lung decât originalul.
@@ -67,7 +67,7 @@ Calculator de referință: GPU Pascal 4 GB, Windows 10; metoda și toate rândur
 
 ## Limite
 
-- Fără CrisperWhisper (motorul opțional 13), faster-whisper poate sări vorbire sau poate inventa text nespus în chineză și japoneză (observat: primele ≈ 10 s dintr-un clip în chineză s-au pierdut; un țipăt a devenit un rând lung „ああ…”).
+- TinyASR poate sări cuvinte în vorbirea suprapusă sau foarte rapidă și nu scrie ezitările și repetările. Când se folosește faster-whisper (ales de dumneavoastră sau pentru că `auto` revine la el), poate sări vorbire sau poate inventa text nespus în chineză și japoneză (observat: primele ≈ 10 s dintr-un clip în chineză s-au pierdut; un țipăt a devenit un rând lung „ああ…”).
 - CI testează doar CPU; calea GPU a fost rulată manual pe o placă Pascal de 4 GB. Plăcile noi (RTX 50), Linux și macOS nu sunt testate; bibliotecile GPU instalate conțin kerneluri de la Pascal la RTX 50, iar Maxwell folosește profilul CPU ([tabel de suport GPU, în engleză](docs/installation.md#1-system-requirements)).
 - Traducătorul offline face doar engleză în turcă; alte perechi de limbi au nevoie de Codex / Claude Code CLI sau de un backend API.
 - Timpii cuvintelor pentru limbi sursă în afară de engleză și turcă: japoneză și chineză prin `scripts/kur.ps1 -Adim hizalama-diller`, celelalte după o rulare cu `DUBLAJ_CEVRIMICI=1`.
@@ -128,4 +128,4 @@ Rulați doar comenzile scrise în documentele acestui depozit; dacă nu sunteți
 Cod: Apache-2.0 (LICENSE). Componente externe și licențele lor: THIRD_PARTY.md. Folosire responsabilă: ETHICS.md.
 Confidențialitate (ce rămâne pe calculatorul dumneavoastră, ce primește un backend din cloud): PRIVACY.md. Raportări de securitate: SECURITY.md. Schimbări: CHANGELOG.md.
 
-<!-- i18n-source: README.md sha256:fe1738cc9a86 -->
+<!-- i18n-source: README.md sha256:b9d9d039f463 -->

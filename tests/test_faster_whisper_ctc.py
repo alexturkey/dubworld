@@ -31,6 +31,7 @@ KOK = Path(__file__).resolve().parents[1]
 ])
 def test_motor_secimi(monkeypatch, ayar_motor, cihaz, turbo, beklenen):
     monkeypatch.setattr(yapilandirma, "crisper_turbo_kurulu", lambda: turbo)
+    monkeypatch.setattr(yapilandirma, "tinyasr_kullanilabilir", lambda _dil: False)  # auto'nun yedek yolu
     ayar = {"transkripsiyon.motor": ayar_motor, "transkripsiyon.model": "large-v3-turbo",
             "transkripsiyon.whisperx_profili": "auto"}
     assert yapilandirma.stt_secimi_coz(ayar, cihaz, "int8")[:2] == (beklenen, "large-v3-turbo"

@@ -8,6 +8,7 @@ Kaynak türleri / source kinds:
   ``ctc_speech_bounded_v2``); the engine only supplies text + time windows.
 - ``whisperx_hizalama``: WhisperX's own ``whisperx.align()`` inside the WhisperX worker (same wav2vec2 CTC family).
 - ``whisper_dogal``: Whisper cross-attention word timestamps (faster-whisper ``word_timestamps=True``), no CTC.
+- ``motor_dogal``: the engine's own word times (TinyASR), no CTC.
 """
 
 from __future__ import annotations
@@ -47,6 +48,9 @@ ZAMAN_KAYNAKLARI: dict[str, ZamanKaynagi] = {
                      "native times kept only for diagnostics; repair budget shared with json3"),
         ZamanKaynagi("parakeet_cpu_align", "ctc_kutusu", "token times; gaps >= 1.0 s split windows (80 ms pad)",
                      ("bolum_20_transkripsiyon/parakeet_cpu_align_motoru/alignment_runner.py",)),
+        ZamanKaynagi("tinyasr", "motor_dogal", "-",
+                     ("bolum_20_transkripsiyon/tinyasr_motoru/worker.py",),
+                     "auto picks it when CrisperWhisper Turbo is not used and its library can be installed"),
         ZamanKaynagi("youtube_translate", "ctc_kutusu", "json3 start hints (never final times)",
                      ("bolum_20_transkripsiyon/youtube_json3_kaynagi/engine.py",),
                      "text from the YouTube automatic json3 caption track; no speech recognition"),

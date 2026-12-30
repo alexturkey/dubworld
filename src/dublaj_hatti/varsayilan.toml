@@ -40,8 +40,8 @@ gozden_gecir = false
 
 [transkripsiyon]
 # Motor: "auto" = CrisperWhisper Turbo CT2 kuruluysa o (en iyi Türkçe/İngilizce kelime zamanı, ticari olmayan
-# lisans), değilse faster-whisper. Seçenekler: auto, faster-whisper, whisperx, crisperwhisper_turbo_ct2,
-# parakeet_cpu_align,
+# lisans), değilse TinyASR (işlemci), o da olmazsa faster-whisper + CTC. Seçenekler: auto, faster-whisper, whisperx, crisperwhisper_turbo_ct2,
+# parakeet_cpu_align, tinyasr (işlemci, 73 dil; dosyaları ilk işte iner; 64 bit Windows),
 #
 # youtube_translate (yalnız YouTube bağlantısıyla: metin videonun altyazısından + CTC; pip install .[youtube])
 # Yalnız İngilizce: parakeet_cpu_align.

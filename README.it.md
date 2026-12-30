@@ -21,7 +21,7 @@ quanto spazio occupa, quanto tempo richiede, che licenza ha) e ti chiede se acce
 scegli, a partire dalla voce predefinita. Poi installa, fa un doppiaggio di prova e apre la finestra del programma.
 Primi passi e problemi frequenti spiegati in modo semplice (in inglese): **[docs/getting-started.md](docs/getting-started.md)**.
 
-**Licenze in breve:** codice Apache-2.0. Modelli predefiniti: voce Supertonic 3 con licenza OpenRAIL-M (limiti d'uso, da accettare una volta); Opus-MT e il modello turco per i tempi delle parole con CC BY 4.0 (attribuzione, NOTICE); build di FFmpeg GPL-3.0 (programma separato). Solo uso non commerciale e disattivati di default: CrisperWhisper 2.0, XTTS-v2 e i modelli WhisperX per i tempi delle parole in fr / de / es / it. In questo repository non c'è nessun peso di modello ([THIRD_PARTY.md](THIRD_PARTY.md)).
+**Licenze in breve:** codice Apache-2.0. Modelli predefiniti: voce Supertonic 3 con licenza OpenRAIL-M (limiti d'uso, da accettare una volta); Opus-MT e il modello turco per i tempi delle parole con CC BY 4.0 (attribuzione, NOTICE); TinyASR (Apache-2.0); build di FFmpeg GPL-3.0 (programma separato). Solo uso non commerciale e disattivati di default: CrisperWhisper 2.0, XTTS-v2 e i modelli WhisperX per i tempi delle parole in fr / de / es / it. In questo repository non c'è nessun peso di modello ([THIRD_PARTY.md](THIRD_PARTY.md)).
 
 ## Installazione rapida
 
@@ -48,7 +48,7 @@ Per doppiare in italiano usa `--ayar genel.hedef_dil=it` (la traduzione in itali
 ## Come funziona
 
 1. **Audio:** FFmpeg estrae il suono; Demucs (MIT), opzionale, separa la voce dal sottofondo.
-2. **Dal parlato al testo:** faster-whisper large-v3-turbo (MIT) più i tempi delle parole con wav2vec2 CTC (inglese MIT, turco CC BY 4.0); in opzione CrisperWhisper 2.0 (non commerciale) e altri motori.
+2. **Dal parlato al testo:** per impostazione predefinita TinyASR (Telegram, Apache-2.0; gira sulla CPU e fornisce da sé i tempi delle parole) (se la sua libreria può essere installata); al suo posto CrisperWhisper 2.0 (non commerciale) se l'avete installato; faster-whisper large-v3-turbo (MIT) più i tempi delle parole con wav2vec2 CTC (inglese MIT, turco CC BY 4.0) quando TinyASR non è utilizzabile o non copre la lingua; ci sono anche altri motori. Un modello linguistico di TinyASR viene scaricato quando un lavoro lo richiede (indirizzo fisso, sha256, nome e dimensione mostrati).
 3. **Speaker:** 3D-Speaker CAM++ (Apache-2.0) e un classificatore di genere (Apache-2.0) assegnano una voce sintetica a ogni speaker.
 4. **Traduzione:** Codex CLI o Claude Code CLI se installati e con accesso effettuato, altrimenti Opus-MT locale dall'inglese al turco (CC BY 4.0); i backend API sono opzionali.
 5. **Voce e sincronia:** Supertonic 3 (OpenRAIL-M) di default, VoxCPM2 (Apache-2.0) o XTTS-v2 (non commerciale) in opzione; ogni frase accelera al massimo di 1,25× verso la durata del segmento originale e il video viene ritemporizzato per il resto, quindi il doppiaggio può durare più dell'originale.
@@ -67,7 +67,7 @@ Macchina di riferimento: GPU Pascal da 4 GB, Windows 10; metodo e tutte le righe
 
 ## Limiti
 
-- Senza CrisperWhisper (motore opzionale 13), faster-whisper può saltare parti del parlato o inventare testo in cinese e giapponese (visto: i primi ≈ 10 s di una clip cinese saltati; un urlo trasformato in una lunga riga di "ああ…").
+- TinyASR può saltare parole nel parlato sovrapposto o molto veloce e non scrive esitazioni né ripetizioni. Quando si usa faster-whisper (per vostra scelta, o perché `auto` ripiega su di esso), può saltare parti del parlato o inventare testo in cinese e giapponese (visto: i primi ≈ 10 s di una clip cinese saltati; un urlo trasformato in una lunga riga di "ああ…").
 - La CI testa solo la CPU; il percorso GPU è stato eseguito a mano su una scheda Pascal da 4 GB. Schede più nuove (RTX 50), Linux e macOS non sono stati provati; le librerie GPU installate contengono kernel da Pascal a RTX 50, mentre Maxwell usa il profilo CPU ([tabella di supporto GPU, in inglese](docs/installation.md#1-system-requirements)).
 - Il traduttore offline fa solo inglese → turco; le altre coppie richiedono Codex / Claude Code CLI o un backend API.
 - Tempi delle parole per audio sorgente diverso da inglese e turco: giapponese e cinese con `scripts/kur.ps1 -Adim hizalama-diller`, le altre lingue dopo un'esecuzione con `DUBLAJ_CEVRIMICI=1`.
@@ -128,4 +128,4 @@ Eseguite solo i comandi scritti nei documenti di questo repository; se avete dub
 Codice: Apache-2.0 (LICENSE). Componenti di terze parti e relative licenze: THIRD_PARTY.md. Uso responsabile: ETHICS.md.
 Privacy (cosa resta sul tuo computer e cosa riceve un backend cloud): PRIVACY.md. Segnalazioni di sicurezza: SECURITY.md. Modifiche: CHANGELOG.md.
 
-<!-- i18n-source: README.md sha256:fe1738cc9a86 -->
+<!-- i18n-source: README.md sha256:b9d9d039f463 -->

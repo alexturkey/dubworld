@@ -133,6 +133,7 @@ def test_dubconfig_yeni_alanlari_tasir(monkeypatch):
     pytest.importorskip("numpy")
     pytest.importorskip("soundfile")
     monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "")
+    monkeypatch.setattr(yapilandirma, "tinyasr_kullanilabilir", lambda _dil: False)
     donanim.cuda_calisiyor.cache_clear()
     ayar = ayarlari_yukle(ustune=["genel.cihaz=cpu", "ceviri.arka_uc=yerel", "ses.cinsiyet_kipi=segment",
                                   "ses.kadin_ses=F3", "ses.erkek_ses=M4", "video.akilli_kare=true"])
@@ -219,7 +220,8 @@ def test_form_ek_bilgisi_motorlari_gizlemez(monkeypatch):
     assert "hazir/haber_spikeri" in ek["ses.konusmaci_sesleri"]["ses_secenekleri"]["voxcpm2"]
 
 
-def test_cpu_gerekcesi_ve_auto_stt():
+def test_cpu_gerekcesi_ve_auto_stt(monkeypatch):
+    monkeypatch.setattr(yapilandirma, "tinyasr_kullanilabilir", lambda _dil: False)
     assert "cpu" in donanim.cihaz_gerekcesi("cpu", "cpu")
     assert "GPU yok" in yapilandirma.stt_auto_gerekcesi("faster_whisper_ctc", "cpu")
     assert yapilandirma.stt_secimi_coz(ayarlari_yukle(), "cpu", "int8")[0] == "faster_whisper_ctc"

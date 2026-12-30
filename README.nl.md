@@ -21,7 +21,7 @@ schijfruimte het kost, hoe lang het duurt, welke licentie het heeft) en vraagt, 
 gebruiksvoorwaarden van de gekozen onderdelen accepteert. Daarna installeert hij alles, maakt een voorbeelddub en opent het programmavenster.
 Eerste stappen en veelvoorkomende problemen, eenvoudig uitgelegd (in het Engels): **[docs/getting-started.md](docs/getting-started.md)**.
 
-**Licenties in het kort:** code Apache-2.0. Standaardmodellen: stem Supertonic 3 onder OpenRAIL-M (gebruiksbeperkingen, één keer geaccepteerd); Opus-MT en het Turkse woordtijdmodel onder CC BY 4.0 (naamsvermelding verplicht, NOTICE); FFmpeg-build GPL-3.0 (apart programma). Alleen voor niet-commercieel gebruik en standaard uit: CrisperWhisper 2.0, XTTS-v2 en de WhisperX-woordtijdmodellen voor fr / de / es / it. Deze repository bevat geen enkel modelgewicht ([THIRD_PARTY.md](THIRD_PARTY.md)).
+**Licenties in het kort:** code Apache-2.0. Standaardmodellen: stem Supertonic 3 onder OpenRAIL-M (gebruiksbeperkingen, één keer geaccepteerd); Opus-MT en het Turkse woordtijdmodel onder CC BY 4.0 (naamsvermelding verplicht, NOTICE); TinyASR (Apache-2.0); FFmpeg-build GPL-3.0 (apart programma). Alleen voor niet-commercieel gebruik en standaard uit: CrisperWhisper 2.0, XTTS-v2 en de WhisperX-woordtijdmodellen voor fr / de / es / it. Deze repository bevat geen enkel modelgewicht ([THIRD_PARTY.md](THIRD_PARTY.md)).
 
 ## Snel installeren
 
@@ -48,7 +48,7 @@ Om naar het Nederlands te dubben gebruik je `--ayar genel.hedef_dil=nl` (vertale
 ## Hoe het werkt
 
 1. **Audio:** FFmpeg haalt het geluid eruit; optioneel scheidt Demucs (MIT) de spraak van de achtergrond.
-2. **Spraak naar tekst:** faster-whisper large-v3-turbo (MIT) met woordtijden van wav2vec2 CTC (Engels MIT, Turks CC BY 4.0); optioneel CrisperWhisper 2.0 (niet-commercieel) en andere engines.
+2. **Spraak naar tekst:** standaard TinyASR (Telegram, Apache-2.0; draait op de processor en geeft zelf de woordtijden) (als de bibliotheek ervan geïnstalleerd kan worden); in plaats daarvan CrisperWhisper 2.0 (niet-commercieel) als u dat hebt geïnstalleerd; faster-whisper large-v3-turbo (MIT) met woordtijden van wav2vec2 CTC (Engels MIT, Turks CC BY 4.0) wanneer TinyASR niet bruikbaar is of de taal niet dekt; er zijn ook andere engines. Een TinyASR-taalmodel wordt gedownload wanneer een taak het nodig heeft (vast adres, sha256, naam en grootte getoond).
 3. **Sprekers:** 3D-Speaker CAM++ (Apache-2.0) en een model dat geslacht herkent (Apache-2.0) kiezen voor elke spreker één AI-stem.
 4. **Vertaling:** Codex CLI of Claude Code CLI als die geïnstalleerd en ingelogd is, anders lokaal Opus-MT van Engels naar Turks (CC BY 4.0); API-backends zijn optioneel.
 5. **Stem en timing:** standaard Supertonic 3 (OpenRAIL-M), optioneel VoxCPM2 (Apache-2.0) of XTTS-v2 (niet-commercieel); elke zin wordt hooguit 1,25 keer versneld richting de tijd van het originele fragment, de rest regelt de videotijd, dus de dub kan langer zijn dan het origineel.
@@ -67,7 +67,7 @@ Referentiecomputer: Pascal-GPU 4 GB, Windows 10; methode en alle rijen in [docs/
 
 ## Beperkingen
 
-- Zonder CrisperWhisper (optionele engine 13) kan faster-whisper in het Chinees en Japans spraak overslaan of tekst verzinnen die niemand zei (gezien: de eerste ≈ 10 s van een Chinese clip ontbraken; een schreeuw werd een lange regel „ああ…”).
+- TinyASR kan woorden overslaan bij door elkaar lopende of zeer snelle spraak en schrijft geen aarzelingen of herhalingen op. Wordt faster-whisper gebruikt (door uw keuze, of omdat `auto` erop terugvalt), dan kan het in het Chinees en Japans spraak overslaan of tekst verzinnen die niemand zei (gezien: de eerste ≈ 10 s van een Chinese clip ontbraken; een schreeuw werd een lange regel „ああ…”).
 - CI test alleen CPU; het GPU-pad is met de hand gedraaid op een Pascal-kaart van 4 GB. Nieuwe kaarten (RTX 50), Linux en macOS zijn niet getest; de geïnstalleerde GPU-bibliotheken bevatten kernels van Pascal tot RTX 50, en Maxwell gebruikt het CPU-profiel ([tabel GPU-ondersteuning, in het Engels](docs/installation.md#1-system-requirements)).
 - De offline vertaler kan alleen Engels naar Turks; andere taalparen hebben Codex / Claude Code CLI of een API-backend nodig.
 - Woordtijden voor brontalen anders dan Engels en Turks: Japans en Chinees via `scripts/kur.ps1 -Adim hizalama-diller`, de andere na één keer draaien met `DUBLAJ_CEVRIMICI=1`.
@@ -128,4 +128,4 @@ Voer alleen de opdrachten uit die in de documenten van deze repository staan; tw
 Code: Apache-2.0 (LICENSE). Externe onderdelen en hun licenties: THIRD_PARTY.md. Verantwoord gebruik: ETHICS.md.
 Privacy (wat op je computer blijft, wat een cloudbackend ontvangt): PRIVACY.md. Beveiligingsmeldingen: SECURITY.md. Wijzigingen: CHANGELOG.md.
 
-<!-- i18n-source: README.md sha256:fe1738cc9a86 -->
+<!-- i18n-source: README.md sha256:b9d9d039f463 -->

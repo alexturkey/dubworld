@@ -21,7 +21,7 @@ space, time and license) and asks whether you accept the terms of use of the par
 default voice. Then it installs, makes a sample dub and opens the program window. First steps, plain words and common
 problems: **[docs/getting-started.md](docs/getting-started.md)**.
 
-**License box:** code Apache-2.0. Default models: Supertonic 3 voice under OpenRAIL-M (use restrictions, accepted once); Opus-MT and the Turkish word-timing model under CC BY 4.0 (attribution, NOTICE); FFmpeg build GPL-3.0 (separate program). Non-commercial only and off by default: CrisperWhisper 2.0, XTTS-v2, WhisperX word-timing models for fr / de / es / it. No model weights are in this repository ([THIRD_PARTY.md](THIRD_PARTY.md)).
+**License box:** code Apache-2.0. Default models: Supertonic 3 voice under OpenRAIL-M (use restrictions, accepted once); Opus-MT and the Turkish word-timing model under CC BY 4.0 (attribution, NOTICE); TinyASR (Apache-2.0); FFmpeg build GPL-3.0 (separate program). Non-commercial only and off by default: CrisperWhisper 2.0, XTTS-v2, WhisperX word-timing models for fr / de / es / it. No model weights are in this repository ([THIRD_PARTY.md](THIRD_PARTY.md)).
 
 ## Quick install
 
@@ -65,7 +65,7 @@ Results go to `cikti/<video>_<time>/`: `dubbed_tr.mp4` (tagged `AI-dubbed`), the
 ## How it works
 
 1. **Audio:** FFmpeg extracts the sound; optional Demucs (MIT) separates speech from background.
-2. **Speech to text:** faster-whisper large-v3-turbo (MIT) plus wav2vec2 CTC word timing (English MIT, Turkish CC BY 4.0); optional CrisperWhisper 2.0 (non-commercial) and other engines.
+2. **Speech to text:** by default TinyASR (Telegram, Apache-2.0; runs on the CPU and gives word times itself) (when its library can be installed); CrisperWhisper 2.0 (non-commercial) instead if you installed it; faster-whisper large-v3-turbo (MIT) plus wav2vec2 CTC word timing (English MIT, Turkish CC BY 4.0) when TinyASR cannot be used or does not cover the language; other engines too. A TinyASR language model is downloaded when a job needs it (fixed address, sha256, name and size shown).
 3. **Speakers:** 3D-Speaker CAM++ (Apache-2.0) and a gender classifier (Apache-2.0) choose a synthetic voice per speaker.
 4. **Translation:** Codex CLI or Claude Code CLI when installed and logged in, otherwise local Opus-MT English to Turkish (CC BY 4.0); API backends optional.
 5. **Voice and timing:** Supertonic 3 (OpenRAIL-M) by default, VoxCPM2 (Apache-2.0) or XTTS-v2 (non-commercial) optional; each line is sped up at most 1.25× towards the original segment time and the video is retimed for the rest, so the dub can run longer than the source.
@@ -84,7 +84,7 @@ Reference machine: 4 GB Pascal GPU, Windows 10; method and all rows in [docs/olc
 
 ## Limits
 
-- Without CrisperWhisper (optional engine 13), faster-whisper may skip speech or invent text in Chinese and Japanese (seen: the first ≈ 10 s of a Chinese clip skipped; shouting turned into a long "ああ…" line).
+- TinyASR can skip words in overlapping or very fast speech and does not write fillers or repetitions. When faster-whisper is used (chosen by you, or `auto` falling back to it), it may skip speech or invent text in Chinese and Japanese (seen: the first ≈ 10 s of a Chinese clip skipped; shouting turned into a long "ああ…" line).
 - CI tests the CPU only; the GPU path was run by hand on one 4 GB Pascal card. Newer cards (RTX 50), Linux and macOS were not tried; the installed GPU libraries carry kernels for Pascal to RTX 50 and Maxwell uses the CPU profile ([GPU runtime matrix](docs/installation.md#1-system-requirements)).
 - The offline translator does English to Turkish only; other pairs need the Codex / Claude Code CLI or an API backend.
 - Word timing for source languages other than English and Turkish: Japanese and Chinese with `scripts/kur.ps1 -Adim hizalama-diller`, others after one run with `DUBLAJ_CEVRIMICI=1`.

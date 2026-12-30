@@ -19,7 +19,7 @@ Defaults live in one commented file, `src/dublaj_hatti/varsayilan.toml` (never e
 | Stage | Default | Setting |
 |---|---|---|
 | Source audio | used as is | `ses_temizligi.kip = "original"` |
-| Speech-to-text | `auto`: CrisperWhisper Turbo if installed, else faster-whisper large-v3-turbo + CTC word times | `transkripsiyon.motor` |
+| Speech-to-text | `auto`: CrisperWhisper Turbo if installed, else TinyASR when its library can be installed (language model downloads when needed); faster-whisper + CTC as fallback | `transkripsiyon.motor` |
 | Source language | detected automatically | `transkripsiyon.kaynak_dil = "auto"` |
 | Translation | `auto`: Codex CLI → Claude Code CLI → local Opus-MT (en→tr only) | `ceviri.arka_uc` |
 | Speech | Supertonic 3 (CPU), natural blocks flow, rate 1.2, atempo on | `ses.motor`, `ses.akis`, `ses.hiz`, `ses.atempo` |
@@ -84,7 +84,7 @@ the video, pick the language, one click; the result plays in place (Original / D
 ## Türkçe özet
 
 `dubla video.mp4` önerilen akışı çalıştırır: kaynak ses olduğu gibi, STT `auto` (CrisperWhisper kuruluysa o, yoksa
-faster-whisper + CTC), çeviri `auto` (Codex → Claude Code → yerel Opus-MT), Supertonic sesi, konuşmacı cinsiyetine göre
+kütüphanesi kurulabiliyorsa TinyASR; yedek faster-whisper + CTC), çeviri `auto` (Codex → Claude Code → yerel Opus-MT), Supertonic sesi, konuşmacı cinsiyetine göre
 ses, cümle altyazısı, cq 26, `AI-dubbed` etiketi. Yalnız hakkınız olan içerik. Ticari olmayan motor seçiliyse ilk
 çalıştırmada lisans onayı istenir (`--lisans-onay`, kullanıcıya sorulur). Çıktı `cikti/` altındaki iş klasöründe;
 hata/kesilmede `dubla sorunlu` ve `dubla devam <no>`. Yalnız altyazı: `dubla transkript video.mp4 --bicim srt`.

@@ -134,7 +134,8 @@ def secili_motorlar(ayar: dict[str, Any], stt_motoru: str | None = None) -> list
             tts = tts_motoru_coz(ayar)
         adlar.append(tts)
     # Ticari olmayan CTC modeli: kaynak dil sabitse ve STT CTC kullanıyorsa; dublajda hedef dilin altyazı hizalaması.
-    if (stt_motoru or stt) in CTC_KULLANAN_STT:
+    # motor=auto'da TinyASR seçilse bile yedek yol CTC kullanır: sabit dilin ticari olmayan modeli yine sorulur
+    if (stt_motoru or stt) in CTC_KULLANAN_STT or ayar.get("transkripsiyon.motor") == "auto":
         ad = ctc_lisans_adi(str(ayar.get("transkripsiyon.kaynak_dil") or ""))
         if ad:
             adlar.append(ad)

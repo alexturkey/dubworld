@@ -159,6 +159,9 @@ yüksekliği) kırpmasının her biri kaymaya yol açtı: ör. 10,2 sn boşluk i
 ### Bilinen istisnalar
 - Açıkça seçilen `faster-whisper` Whisper'ın kendi kelime zamanlarını korur (bilinçli bir hız/uyumluluk seçimi). `auto`
   hiçbir zaman ona çözülmez: izin verici yedeği `faster_whisper_ctc`'dir (aynı tanıyıcı, ortak CTC kutusu).
+- `tinyasr` (CrisperWhisper Turbo yoksa varsayılan, [ADR 0017](../adr/0017-defaults-and-licence-gate.md)) kelime
+  zamanını kendi verir: kaynak tarafında CTC hizalama eklenmez. Zamanlar denetlenir (her kelime zamanlı, sıralı, sesin
+  içinde); üretilen tarafta CTC kutusu kullanılmaya devam eder.
 - Üretilen taraftaki hizalama Supertonic adaylarına ve son dublaja uygulanır; VoxCPM2 ve XTTS çıktısı ölçülen süresine
   göre yerleştirilir ve yalnız altyazı istendiğinde altyazı için hizalanır.
 
@@ -503,8 +506,13 @@ Motor lisansları serbestten (MIT, Apache-2.0) şartlıya (Open RAIL-M, NVIDIA O
 Varsayılanlar, önceki sürümde ölçüm ve ayar çalışmasının en çok yapıldığı akışı, repo tarafından gösterilmesine lisansı
 izin veren bileşenlerle sınırlayarak yeniden üretir. En çok kanıtlanmış bileşen ticari olmayan lisanslıysa `auto` onu
 yalnız açık kabul bayrağıyla kurulmuşsa seçer; yoksa en yakın serbest alternatif kullanılır (CrisperWhisper Turbo →
-`faster_whisper_ctc`: metin faster-whisper, kelime zamanı ortak CTC kutusu). Elle seçilen `faster-whisper` Whisper'ın
-kendi zamanını korur; CTC modeli yoksa iş kurulum adımını söyleyerek durur, Whisper zamanına düşmez. Ağırlıklar repoda tutulmaz; sabit commit ve SHA-256 ile indirilir. Ticari olmayan ya da şartlı
+`tinyasr` (kütüphanesi kurulabiliyorsa): Apache-2.0, işlemci, kelime zamanı motordan; TinyASR kullanılamıyorsa, dili desteklemiyorsa ya da kısa seste
+dil tahmini güvenilmezse `faster_whisper_ctc`: metin faster-whisper, kelime zamanı ortak CTC kutusu). Yedeğe geçiş
+günlüğe yazılır; elle seçilen motor asla değiştirilmez. Elle seçilen `faster-whisper` Whisper'ın
+kendi zamanını korur; CTC modeli yoksa iş kurulum adımını söyleyerek durur, Whisper zamanına düşmez. Ağırlıklar repoda tutulmaz; sabit commit ve SHA-256 ile indirilir. Denetimsiz indirme yoktur:
+iş sırasındaki indirme yalnız dosya sabit listedeyse (`scripts/modeller.json`), sha256 ile doğrulanıyorsa ve adı ile
+boyutu ekrana yazılıyorsa bu ilkeye uygundur. TinyASR dil modelleri iş gerektirdiğinde böyle iner; `dubla tinyasr-indir`
+önceden indirir. Ticari olmayan ya da şartlı
 motorun ilk kullanımı açık onay ister (`lisans_onayi.py`; kayıt yalnız motor adı, lisans metni, UTC tarih); her giriş yolu için tek kapı `kapi_adlar`: `dubla <video>`, `dubla transkript`, her aşama komutu (`dubla seslendir`, `dubla yaziya-dok` …), `dubla devam`, Python API (`lisans_onay=True`), GUI, web ve son savunma olarak iş çalıştırıcı (onaysız kuyruk/devam işi soru sormadan çıkış 2 ile durur). Yalnız komutun gerçekten çalıştırdığı motor sorulur (`dubla transkript` ses motorunu sormaz). XTTS'in
 kendi CPML onayı, RVC'nin rıza beyanı vardır. GPL araçlar içe aktarılmaz (gallery-dl ayrı program).
 

@@ -21,7 +21,7 @@ mennyi ideig tart, milyen licence van), és az alapértelmezett hanggal kezdve m
 felhasználási feltételeit. Ezután telepít, készít egy próbaszinkront, és megnyitja a program ablakát.
 Első lépések és gyakori gondok, egyszerűen elmagyarázva (angolul): **[docs/getting-started.md](docs/getting-started.md)**.
 
-**Licencek röviden:** a kód Apache-2.0. Alapértelmezett modellek: a Supertonic 3 hang OpenRAIL-M alatt (használati korlátozások, egyszer kell elfogadni); az Opus-MT és a török szóidő-modell CC BY 4.0 alatt (kötelező a forrásmegjelölés, NOTICE); az FFmpeg build GPL-3.0 (külön program). Csak nem kereskedelmi célra és alapból kikapcsolva: CrisperWhisper 2.0, XTTS-v2 és a WhisperX szóidő-modellek fr / de / es / it nyelvre. A tárolóban nincs egyetlen modellsúly sem ([THIRD_PARTY.md](THIRD_PARTY.md)).
+**Licencek röviden:** a kód Apache-2.0. Alapértelmezett modellek: a Supertonic 3 hang OpenRAIL-M alatt (használati korlátozások, egyszer kell elfogadni); az Opus-MT és a török szóidő-modell CC BY 4.0 alatt (kötelező a forrásmegjelölés, NOTICE); TinyASR (Apache-2.0); az FFmpeg build GPL-3.0 (külön program). Csak nem kereskedelmi célra és alapból kikapcsolva: CrisperWhisper 2.0, XTTS-v2 és a WhisperX szóidő-modellek fr / de / es / it nyelvre. A tárolóban nincs egyetlen modellsúly sem ([THIRD_PARTY.md](THIRD_PARTY.md)).
 
 ## Gyors telepítés
 
@@ -48,7 +48,7 @@ Magyar szinkronhoz használd a `--ayar genel.hedef_dil=hu` beállítást (a magy
 ## Hogyan működik
 
 1. **Hang:** az FFmpeg kiveszi a hangsávot; a választható Demucs (MIT) leválasztja a beszédet a háttérről.
-2. **Beszédből szöveg:** faster-whisper large-v3-turbo (MIT) wav2vec2 CTC szóidőkkel (angol MIT, török CC BY 4.0); választhatóan CrisperWhisper 2.0 (nem kereskedelmi) és más motorok.
+2. **Beszédből szöveg:** alapértelmezés szerint TinyASR (Telegram, Apache-2.0; processzoron fut, és a szóidőket maga adja) (ha a könyvtára telepíthető); ha telepítette a CrisperWhisper 2.0-t (nem kereskedelmi), helyette az fut; faster-whisper large-v3-turbo (MIT) wav2vec2 CTC szóidőkkel (angol MIT, török CC BY 4.0), ha a TinyASR nem használható vagy nem fedi le a nyelvet; más motorok is vannak. A TinyASR nyelvi modellje akkor töltődik le, amikor egy feladatnak szüksége van rá (rögzített cím, sha256, a név és a méret kiírva).
 3. **Beszélők:** a 3D-Speaker CAM++ (Apache-2.0) és egy nemfelismerő modell (Apache-2.0) minden beszélőhöz egy MI-hangot választ.
 4. **Fordítás:** Codex CLI vagy Claude Code CLI, ha telepítve van és be vagy jelentkezve, különben helyi Opus-MT angolról törökre (CC BY 4.0); az API-háttérrendszerek választhatók.
 5. **Hang és időzítés:** alapból Supertonic 3 (OpenRAIL-M), választhatóan VoxCPM2 (Apache-2.0) vagy XTTS-v2 (nem kereskedelmi); minden mondat legfeljebb 1,25-szörösre gyorsul az eredeti szakasz hossza felé, a maradékot a videó ideje veszi fel, így a szinkron hosszabb lehet az eredetinél.
@@ -67,7 +67,7 @@ Referenciagép: 4 GB-os Pascal GPU, Windows 10; módszer és minden sor: [docs/o
 
 ## Korlátok
 
-- CrisperWhisper (választható 13-as motor) nélkül a faster-whisper kínaiban és japánban kihagyhat beszédet, vagy kitalálhat el nem hangzott szöveget (megfigyelve: egy kínai klip első ≈ 10 mp-e elveszett; egy kiáltásból hosszú „ああ…” sor lett).
+- A TinyASR egymásra beszélésnél vagy nagyon gyors beszédnél kihagyhat szavakat, és nem írja le a hezitálást és az ismétléseket. Ha a faster-whisper fut (mert Ön választja, vagy az `auto` arra vált), kínaiban és japánban kihagyhat beszédet, vagy kitalálhat el nem hangzott szöveget (megfigyelve: egy kínai klip első ≈ 10 mp-e elveszett; egy kiáltásból hosszú „ああ…” sor lett).
 - A CI csak CPU-t tesztel; a GPU-ágat kézzel futtattuk egy 4 GB-os Pascal kártyán. Az új kártyák (RTX 50), a Linux és a macOS nincs kipróbálva; a telepített GPU-könyvtárakban Pascaltól RTX 50-ig vannak kernelek, a Maxwell pedig a CPU-profilt használja ([GPU-támogatási táblázat, angolul](docs/installation.md#1-system-requirements)).
 - Az offline fordító csak angolról törökre fordít; más nyelvpárokhoz Codex / Claude Code CLI vagy API-háttérrendszer kell.
 - Szóidők az angoltól és töröktől eltérő forrásnyelvekhez: japán és kínai a `scripts/kur.ps1 -Adim hizalama-diller` paranccsal, a többi egyszeri `DUBLAJ_CEVRIMICI=1` futtatás után.
@@ -128,4 +128,4 @@ Csak az ebben a tárolóban lévő dokumentumokban szereplő parancsokat futtass
 Kód: Apache-2.0 (LICENSE). Külső összetevők és licenceik: THIRD_PARTY.md. Felelős használat: ETHICS.md.
 Adatvédelem (mi marad a gépeden, mit kap egy felhős háttérrendszer): PRIVACY.md. Biztonsági bejelentések: SECURITY.md. Változások: CHANGELOG.md.
 
-<!-- i18n-source: README.md sha256:fe1738cc9a86 -->
+<!-- i18n-source: README.md sha256:b9d9d039f463 -->

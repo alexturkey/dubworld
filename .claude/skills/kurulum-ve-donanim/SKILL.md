@@ -59,12 +59,12 @@ Türkçe özet en altta. / Turkish summary at the end.
    powershell -NoProfile -ExecutionPolicy Bypass -File scripts\kur.ps1 -Adim crisper -TicariOlmayanKabul
    powershell -NoProfile -ExecutionPolicy Bypass -File scripts\kur.ps1 -Adim tts-xtts -TicariOlmayanKabul
    ```
-   Valid optional steps: `demucs`, `youtube`, `parakeet`, `crisper`, `voxcpm2`, `akilli-kare`,
+   Valid optional steps: `demucs`, `youtube`, `parakeet`, `tinyasr`, `crisper`, `voxcpm2`, `akilli-kare`,
    `galeri`, `telegram`, `tts-xtts`. `crisper` and `tts-xtts` carry **non-commercial** weights and refuse to run
    without `-TicariOlmayanKabul`; tell the user before passing it. `voxcpm2` and `crisper` clone a sister repository
    at a fixed commit (URLs built in; for a fork set `DUBLAJ_TTS_REPO_URL` / `DUBLAJ_STT_REPO_URL`).
 5. **Pick engines that fit the hardware** with [docs/donanim.md](../../../docs/donanim.md):
-   - No NVIDIA GPU: `--ayar genel.cihaz=cpu` (or leave `auto`). STT `faster-whisper` int8, TTS `supertonic`,
+   - No NVIDIA GPU: `--ayar genel.cihaz=cpu` (or leave `auto`). STT `auto` = TinyASR when its library can be installed (fallback faster-whisper int8), TTS `supertonic`,
      `ses_temizligi.kip=original`. English sources on CPU: `parakeet_cpu_align`.
    - 4 GB GPU: defaults fit. One GPU job at a time. `voxcpm2` (~3 GB) and CrisperWhisper Turbo (~1.4 GB) need the
      card alone. Details: [docs/engineering/low_vram.md](../../../docs/engineering/low_vram.md).
@@ -99,6 +99,6 @@ More symptoms: the `sorun-giderme` skill.
 Kurulum `scripts\kur.ps1` ile repo klasörünün içine yapılır (Python 3.11.14, hash'li kilit, sabit commit + sha256
 modeller). NVIDIA yoksa işlemci profili seçilir ya da `-Cpu` ile zorlanır. Doğrulama `dubla kontrol` (her motor
 `var`/`yok`). İsteğe bağlı motorlar `-Adim demucs,voxcpm2,...`; ticari olmayan ağırlıklar (`crisper`, `tts-xtts`)
-`-TicariOlmayanKabul` ister, kullanıcıya önce söylenir. GPU'suz makinede faster-whisper int8 + Supertonic +
+`-TicariOlmayanKabul` ister, kullanıcıya önce söylenir. GPU'suz makinede kütüphanesi kurulabiliyorsa TinyASR (yedek faster-whisper int8) + Supertonic +
 `ses_temizligi.kip=original`; 4 GB GPU'da varsayılanlar sığar, aynı anda tek GPU işi. Tablo: `docs/donanim.md`. Tam kurulum belgesi ve ortam haritası:
 `docs/kurulum.md` (EN: `docs/installation.md`).

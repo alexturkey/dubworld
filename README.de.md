@@ -22,7 +22,7 @@ Nutzungsbedingungen der gewählten Teile akzeptierst, zuerst die der Standardsti
 Beispielsynchronisation und öffnet das Programmfenster. Erste Schritte, einfache Erklärungen und häufige Probleme (auf
 Englisch): **[docs/getting-started.md](docs/getting-started.md)**.
 
-**Lizenzübersicht:** Code Apache-2.0. Standardmodelle: Supertonic-3-Stimme unter OpenRAIL-M (Nutzungsbeschränkungen, einmalige Zustimmung); Opus-MT und das türkische Wort-Zeitmodell unter CC BY 4.0 (Namensnennung, NOTICE); FFmpeg-Build GPL-3.0 (separates Programm). Nur nicht kommerziell und standardmäßig aus: CrisperWhisper 2.0, XTTS-v2, WhisperX-Wort-Zeitmodelle für fr / de / es / it. Dieses Repository enthält keine Modellgewichte ([THIRD_PARTY.md](THIRD_PARTY.md)).
+**Lizenzübersicht:** Code Apache-2.0. Standardmodelle: Supertonic-3-Stimme unter OpenRAIL-M (Nutzungsbeschränkungen, einmalige Zustimmung); Opus-MT und das türkische Wort-Zeitmodell unter CC BY 4.0 (Namensnennung, NOTICE); TinyASR (Apache-2.0); FFmpeg-Build GPL-3.0 (separates Programm). Nur nicht kommerziell und standardmäßig aus: CrisperWhisper 2.0, XTTS-v2, WhisperX-Wort-Zeitmodelle für fr / de / es / it. Dieses Repository enthält keine Modellgewichte ([THIRD_PARTY.md](THIRD_PARTY.md)).
 
 ## Schnellinstallation
 
@@ -50,7 +50,7 @@ Ergebnisse landen in `cikti/<video>_<time>/`: `dubbed_tr.mp4` (mit `AI-dubbed`-K
 ## Funktionsweise
 
 1. **Audio:** FFmpeg extrahiert den Ton; optional trennt Demucs (MIT) Sprache vom Hintergrund.
-2. **Sprache zu Text:** faster-whisper large-v3-turbo (MIT) plus Wort-Zeitstempel mit wav2vec2 CTC (Englisch MIT, Türkisch CC BY 4.0); optional CrisperWhisper 2.0 (nicht kommerziell) und weitere Engines.
+2. **Sprache zu Text:** standardmäßig TinyASR (Telegram, Apache-2.0; läuft auf der CPU und liefert die Wort-Zeitstempel selbst) (wenn sich seine Bibliothek installieren lässt); stattdessen CrisperWhisper 2.0 (nicht kommerziell), falls installiert; faster-whisper large-v3-turbo (MIT) plus Wort-Zeitstempel mit wav2vec2 CTC (Englisch MIT, Türkisch CC BY 4.0), wenn TinyASR nicht nutzbar ist oder die Sprache nicht abdeckt; weitere Engines gibt es auch. Ein TinyASR-Sprachmodell wird geladen, wenn ein Auftrag es braucht (feste Adresse, sha256, Name und Größe werden angezeigt).
 3. **Sprecher:** 3D-Speaker CAM++ (Apache-2.0) und ein Geschlechtsklassifikator (Apache-2.0) wählen pro Sprecher eine synthetische Stimme.
 4. **Übersetzung:** Codex CLI oder Claude Code CLI, wenn installiert und angemeldet, sonst lokales Opus-MT Englisch→Türkisch (CC BY 4.0); API-Backends optional.
 5. **Stimme und Timing:** standardmäßig Supertonic 3 (OpenRAIL-M), optional VoxCPM2 (Apache-2.0) oder XTTS-v2 (nicht kommerziell); jede Zeile wird höchstens 1,25× in Richtung der Dauer des Originalsegments beschleunigt, den Rest gleicht das Video aus, daher kann die Synchronisation länger sein als die Quelle.
@@ -69,7 +69,7 @@ Referenzrechner: Pascal-GPU mit 4 GB, Windows 10; Methode und alle Zeilen in [do
 
 ## Grenzen
 
-- Ohne CrisperWhisper (optionale Engine 13) kann faster-whisper auf Chinesisch und Japanisch Sprache überspringen oder Text erfinden (beobachtet: die ersten ≈ 10 s eines chinesischen Clips fehlten; Geschrei wurde zu einer langen Zeile "ああ…").
+- TinyASR kann bei überlappender oder sehr schneller Sprache Wörter auslassen und schreibt weder Fülllaute noch Wiederholungen. Wird faster-whisper verwendet (von Ihnen gewählt oder weil `auto` darauf ausweicht), kann es auf Chinesisch und Japanisch Sprache überspringen oder Text erfinden (beobachtet: die ersten ≈ 10 s eines chinesischen Clips fehlten; Geschrei wurde zu einer langen Zeile "ああ…").
 - Die CI testet nur die CPU; der GPU-Pfad wurde von Hand auf einer Pascal-Karte mit 4 GB ausgeführt. Neuere Karten (RTX 50), Linux und macOS wurden nicht getestet; die installierten GPU-Bibliotheken enthalten Kernel von Pascal bis RTX 50, Maxwell nutzt das CPU-Profil ([GPU runtime matrix](docs/installation.md#1-system-requirements)).
 - Der Offline-Übersetzer kann nur Englisch→Türkisch; andere Sprachpaare brauchen die Codex / Claude Code CLI oder ein API-Backend.
 - Wort-Zeitstempel für andere Quellsprachen als Englisch und Türkisch: Japanisch und Chinesisch mit `scripts/kur.ps1 -Adim hizalama-diller`, andere nach einem Lauf mit `DUBLAJ_CEVRIMICI=1`.
@@ -137,4 +137,4 @@ Datenschutz (was lokal bleibt, was ein Cloud-Dienst erhält): PRIVACY.md. Sicher
 > This translation may lag; English is authoritative. Diese Übersetzung kann hinterherhinken; maßgeblich ist die
 > englische Fassung. Quelle: README.md (Synchronisationsmarke unten). Maschinell übersetzt (Claude); Korrektur-PRs willkommen.
 
-<!-- i18n-source: README.md sha256:fe1738cc9a86 -->
+<!-- i18n-source: README.md sha256:b9d9d039f463 -->

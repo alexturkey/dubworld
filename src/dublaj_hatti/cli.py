@@ -35,7 +35,7 @@ from dublaj_hatti.is_yonetimi.komutlar import IS_KOMUTLARI, alt_komutlari_ekle
 from dublaj_hatti.kaynak_girdisi import VIDEO_UZANTILARI  # noqa: F401  (eski içe aktaranlar için)
 from dublaj_hatti.yapilandirma import PROJE_KOKU, AyarHatasi, ayarlari_ic_ice, ayarlari_yukle
 
-ALT_KOMUTLAR = ("dubla", "transkript", "kontrol", "ayarlar", *IS_KOMUTLARI, *ASAMA_KOMUTLARI)
+ALT_KOMUTLAR = ("dubla", "transkript", "kontrol", "ayarlar", "tinyasr-indir", *IS_KOMUTLARI, *ASAMA_KOMUTLARI)
 TRANSKRIPT_BICIMLERI = ("srt", "plain", "timestamped", "paragraph")
 logger = logging.getLogger("dublaj_hatti")
 
@@ -131,6 +131,11 @@ def _parser() -> argparse.ArgumentParser:
     ayarlar = alt.add_parser("ayarlar", help="geçerli ayarları göster")
     ayarlar.add_argument("--json", action="store_true")
     _ortak_secenekler(ayarlar)
+    tinyasr = alt.add_parser("tinyasr-indir", help="TinyASR dosyalarını önceden indir (internetsiz kullanım için)")
+    _ortak_secenekler(tinyasr)
+    secim = tinyasr.add_mutually_exclusive_group()
+    secim.add_argument("--dil", default="", help="virgülle dil kodları, ör. tr,en (dil modeli)")
+    secim.add_argument("--hepsi", action="store_true", help="bütün dil modelleri (yaklaşık 1,2 GB)")
     alt_komutlari_ekle(alt, _ortak_secenekler)  # isler, sorunlu, devam (is_yonetimi)
     asama_komutlarini_ekle(alt, _ortak_secenekler)  # her aşama tek başına (asama_komutlari, api)
     return parser
@@ -251,7 +256,7 @@ def _kontrol_yaz(rapor: dict[str, Any]) -> None:
 
 
 # Önerilen akışın (`dubla <video>`, arayüzde "Türkçe dublajla") kurulu olması gereken parçaları (varsayilan.toml).
-# STT: transkripsiyon.motor=auto CrisperWhisper yoksa faster_whisper_ctc'yi seçer (yedek, CTC kelime zamanı).
+# STT: transkripsiyon.motor=auto'nun yedeği faster_whisper_ctc kurulu olmalı (TinyASR dosyaları iş sırasında iner).
 ONERILEN_AKIS_PARCALARI = (("stt", "faster_whisper_ctc"), ("ceviri", "yerel"), ("tts", "supertonic"),
                            ("ek", "konusmaci_ayrimi"))
 
@@ -275,6 +280,18 @@ def _sonuc_yaz(rapor: dict[str, Any], cihaz: str) -> None:
     else:
         print(f"SONUÇ / RESULT: EKSİK / MISSING: {', '.join(eksik)} · kurulumu yeniden çalıştırın (kur.cmd); "
               "kurulu olanlar atlanır / re-run the installer (kur.cmd); installed parts are skipped")
+
+
+def _tinyasr_indir(args: argparse.Namespace) -> int:
+    from dublaj_hatti.bolum_00_omurga.runtime import tinyasr_runtime
+
+    try:
+        yollar = tinyasr_runtime.onden_indir([d for d in args.dil.split(",") if d.strip()], args.hepsi)
+    except tinyasr_runtime.TinyAsrHatasi as hata:
+        print(f"hata: {hata}", file=sys.stderr)
+        return 2
+    print(f"TINYASR_OK: {len(yollar)} dosya hazır / files ready")
+    return 0
 
 
 def _konsolu_utf8_yap() -> None:
@@ -306,6 +323,8 @@ def main(argv: list[str] | None = None) -> int:
         from dublaj_hatti.is_yonetimi import komutlar
 
         return komutlar.calistir(args, ayar, ortami_hazirla, _olay_yazici(args.olaylar_json))
+    if args.komut == "tinyasr-indir":
+        return _tinyasr_indir(args)
     ortami_hazirla(ayar["genel.cihaz"])
 
     if args.komut == "ayarlar":

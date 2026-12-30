@@ -11,7 +11,8 @@ uploaded anywhere (one exception, explained under "Choose another language").
 - A **Windows 10 or 11** computer (64-bit). Mac and Linux have not been tested yet.
 - **Free disk space:** about 22 GB if the computer has an NVIDIA graphics card, about 14 GB if it does not. A measured install with an NVIDIA card uses about 14.6 GB; Windows Explorer shows about
   22 GB because a download cache shares most of its files with the program and Explorer counts them twice.
-- **Internet** during the installation only.
+- **Internet** during the installation, and once for each new speech language the program meets (a small file of about
+  30–40 MB; the screen shows its name and size).
 - A **graphics card** is optional. A *graphics card* (also called *GPU*) is the part of the computer that draws the
   picture; NVIDIA cards can also do the heavy work of this program and make it much faster. Without one, the
   *processor* (*CPU*, the computer's main chip) does everything, only more slowly.
@@ -45,7 +46,7 @@ was the model download). A faster connection is quicker.
 3. A black window shows the progress. Do not close it. When it shows **Install finished**, press any key.
    If it shows **KURULUM DURDU / INSTALL STOPPED**, the lines below it say what to do; usually it is enough to
    double-click `kur.cmd` again (it continues where it stopped).
-4. With an NVIDIA card and WSL2 the installer asks one last question: whether to add CrisperWhisper Turbo (more precise word times, **non-commercial licence**, about 7 GB). Answer **E** for yes or **h** for no; with no, the program uses faster-whisper, which also works for commercial use.
+4. With an NVIDIA card and WSL2 the installer asks one last question: whether to add CrisperWhisper Turbo (more precise word times, **non-commercial licence**, about 7 GB). Answer **E** for yes or **h** for no; with no, the program uses TinyASR if its library can be installed (otherwise faster-whisper); both also work for commercial use.
 
 ## Your first dub
 

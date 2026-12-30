@@ -1,0 +1,75 @@
+# Builds tinyasr.dll from a pinned source commit with a pinned Rust version (baseline x86-64, static CRT).
+# Manual run only; it does not upload to a Release. The release asset and its sha256 in scripts/modeller.json are
+# added by a maintainer from this run's artifact; a published file is never overwritten.
+name: tinyasr-dll
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  TINYASR_COMMIT: c2e03f26442ab2e4b9e14c3919a85eede2f86d84
+  RUST_VERSION: "1.101.0"
+  LOCK_YOLU: third_party/tinyasr/Cargo.lock
+  # taban x86-64 (native yok) + statik CRT + tekrarlanabilir PE (/Brepro)
+  RUSTFLAGS: "-C target-cpu=x86-64 -C target-feature=+crt-static -C link-arg=/Brepro"
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  windows-x64:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Kaynak (sabit commit)
+        shell: bash
+        run: |
+          git init -q tinyasr-kaynak
+          cd tinyasr-kaynak
+          git remote add origin https://github.com/dkaraush/tinyasr
+          # ağırlıklar büyük: blobsuz getir, yalnız derlemeye gerekeni aç
+          git sparse-checkout set src include
+          git fetch -q --depth 1 --filter=blob:none origin "$TINYASR_COMMIT"
+          git checkout -q FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$TINYASR_COMMIT"
+          cp "../$LOCK_YOLU" Cargo.lock
+
+      - name: Sabit Rust
+        shell: bash
+        run: rustup toolchain install "$RUST_VERSION" --profile minimal
+
+      - name: Derle
+        shell: bash
+        working-directory: tinyasr-kaynak
+        run: >-
+          cargo "+$RUST_VERSION" rustc --locked --release --lib --features c-api
+          --crate-type cdylib --target x86_64-pc-windows-msvc
+
+      - name: Denetle ve paketle
+        shell: pwsh
+        run: |
+          $dll = 'tinyasr-kaynak/target/x86_64-pc-windows-msvc/release/tinyasr.dll'
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          $dumpbin = (Get-ChildItem "$vs\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Select-Object -Last 1).FullName
+          $bagli = & $dumpbin /nologo /dependents $dll
+          if ($LASTEXITCODE -ne 0) { throw "dumpbin başarısız: $LASTEXITCODE" }
+          if ($bagli -match 'VCRUNTIME|api-ms-win-crt|ucrtbase|MSVCP') { throw "CRT statik değil: $bagli" }
+          Add-Type -Name K -Namespace W -MemberDefinition '[DllImport("kernel32", CharSet=CharSet.Unicode, SetLastError=true)] public static extern System.IntPtr LoadLibraryW(string p);'
+          if ([W.K]::LoadLibraryW((Resolve-Path $dll).Path) -eq [System.IntPtr]::Zero) { throw 'DLL yüklenemedi' }
+          New-Item -ItemType Directory cikti | Out-Null
+          Copy-Item $dll cikti/tinyasr.dll
+          Copy-Item tinyasr-kaynak/LICENSE cikti/TINYASR-LICENSE.txt
+          $h = (Get-FileHash cikti/tinyasr.dll -Algorithm SHA256).Hash.ToLower()
+          "$h  tinyasr.dll" | Set-Content cikti/tinyasr.dll.sha256 -Encoding ascii
+          "sha256: $h  boyut: $((Get-Item cikti/tinyasr.dll).Length)" | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tinyasr-windows-x64
+          path: cikti/
+          if-no-files-found: error

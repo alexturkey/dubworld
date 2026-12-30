@@ -19,7 +19,7 @@ https://github.com/alexturkey/DubWorld にある動画吹き替えプログラ�
 クイック、このコンピューター向けの推奨、またはフル。各部分（何をするか、ディスク容量と時間、ライセンス）を説明し、選んだ部分の利用規約に同意するかどうかを、まず既定の音声から尋ねます。その後インストールし、サンプルの吹き替えを作り、プログラムのウィンドウを開きます。最初の手順、平易な説明、よくある問題（英語）：
 **[docs/getting-started.md](docs/getting-started.md)**。
 
-**ライセンス概要：** コードは Apache-2.0。既定のモデル：Supertonic 3 の音声は OpenRAIL-M（利用制限あり、同意は一度だけ）、Opus-MT とトルコ語の単語タイミングモデルは CC BY 4.0（帰属表示、NOTICE）、FFmpeg のビルドは GPL-3.0（別プログラム）。非商用のみで既定は無効：CrisperWhisper 2.0、XTTS-v2、fr / de / es / it 用の WhisperX 単語タイミングモデル。このリポジトリにモデルの重みは含まれません（[THIRD_PARTY.md](THIRD_PARTY.md)）。
+**ライセンス概要：** コードは Apache-2.0。既定のモデル：Supertonic 3 の音声は OpenRAIL-M（利用制限あり、同意は一度だけ）、Opus-MT とトルコ語の単語タイミングモデルは CC BY 4.0（帰属表示、NOTICE）、TinyASR（Apache-2.0）、FFmpeg のビルドは GPL-3.0（別プログラム）。非商用のみで既定は無効：CrisperWhisper 2.0、XTTS-v2、fr / de / es / it 用の WhisperX 単語タイミングモデル。このリポジトリにモデルの重みは含まれません（[THIRD_PARTY.md](THIRD_PARTY.md)）。
 
 ## クイックインストール
 
@@ -46,7 +46,7 @@ Windows 10/11 x64。Python、CUDA、ffmpeg の事前インストールは不要�
 ## 仕組み
 
 1. **音声：** FFmpeg が音を取り出し、任意の Demucs（MIT）が話し声と背景を分離します。
-2. **文字起こし：** faster-whisper large-v3-turbo（MIT）と wav2vec2 CTC による単語タイミング（英語 MIT、トルコ語 CC BY 4.0）。任意で CrisperWhisper 2.0（非商用）など他のエンジン。
+2. **文字起こし：** 既定は TinyASR（Telegram、Apache-2.0。CPU で動作し、単語タイミングも自分で出力）（ライブラリを導入できる場合）。CrisperWhisper 2.0（非商用）を導入している場合は代わりにそれを使用。TinyASR が使えないか言語に対応していない場合は faster-whisper large-v3-turbo（MIT）と wav2vec2 CTC による単語タイミング（英語 MIT、トルコ語 CC BY 4.0）。他のエンジンもあります。TinyASR の言語モデルはジョブで必要になったときにダウンロードされます（固定アドレス、sha256、名前とサイズを表示）。
 3. **話者：** 3D-Speaker CAM++（Apache-2.0）と性別分類器（Apache-2.0）が話者ごとに合成音声を選びます。
 4. **翻訳：** インストール済みでログインしていれば Codex CLI または Claude Code CLI、なければローカルの Opus-MT 英語→トルコ語（CC BY 4.0）。API バックエンドは任意。
 5. **音声とタイミング：** 既定は Supertonic 3（OpenRAIL-M）、任意で VoxCPM2（Apache-2.0）または XTTS-v2（非商用）。各行は元のセグメントの長さに向けて最大 1.25 倍まで速め、残りは動画の時間を調整するため、吹き替えが元より長くなることがあります。
@@ -65,7 +65,7 @@ Windows 10/11 x64。Python、CUDA、ffmpeg の事前インストールは不要�
 
 ## 制限
 
-- CrisperWhisper（任意のエンジン 13）がない場合、faster-whisper は中国語と日本語で発話を飛ばしたり内容を作り出したりすることがあります（確認例：中国語クリップの最初の約 10 秒が抜けた、叫び声が長い "ああ…" の行になった）。
+- TinyASR は、発話が重なる場合や非常に速い場合に単語を飛ばすことがあり、言いよどみや繰り返しは書き起こしません。faster-whisper が使われる場合（自分で選んだとき、または `auto` が切り替えたとき）は、中国語と日本語で発話を飛ばしたり内容を作り出したりすることがあります（確認例：中国語クリップの最初の約 10 秒が抜けた、叫び声が長い "ああ…" の行になった）。
 - CI は CPU のみをテストします。GPU 経路は 4 GB Pascal カード 1 枚で手動実行しました。新しいカード（RTX 50）、Linux、macOS は未検証です。インストールされる GPU ライブラリは Pascal から RTX 50 までのカーネルを含み、Maxwell は CPU プロファイルを使います（[GPU runtime matrix](docs/installation.md#1-system-requirements)）。
 - オフライン翻訳は英語→トルコ語のみです。他の言語の組み合わせには Codex / Claude Code CLI または API バックエンドが必要です。
 - 英語とトルコ語以外の元言語の単語タイミング：日本語と中国語は `scripts/kur.ps1 -Adim hizalama-diller`、その他は `DUBLAJ_CEVRIMICI=1` で一度実行した後。
@@ -129,4 +129,4 @@ dubla birlestir talk.mp4 -o out.mp4 --ses tts/speech.wav --altyazi talk.tr.srt
 > This translation may lag; English is authoritative. この翻訳は遅れている場合があります。英語版が正本です。出典：README.md（同期マーカーは下記）。
 > 機械翻訳（Claude）です。修正の PR を歓迎します。
 
-<!-- i18n-source: README.md sha256:fe1738cc9a86 -->
+<!-- i18n-source: README.md sha256:b9d9d039f463 -->

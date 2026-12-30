@@ -69,7 +69,10 @@ STT_SABIT_PROFIL: dict[str, tuple[str, str]] = {
     "parakeet_cpu_align": ("parakeet-unified-en-0.6b-int8", "int8"),
     # metin YouTube'un json3 otomatik altyazısından gelir, kelime zamanı CTC hizalamadan; ses tanıma modeli yok
     "youtube_translate": ("json3+ctc", "n/a"),
+    "tinyasr": ("tinyasr-zipformer", "int4"),
 }
+# TinyASR'ın kabul ettiği eski/eş dil kodları (tinyasr_motoru/worker.py LANGUAGE_ALIASES)
+TINYASR_ES_KODLAR = frozenset({"iw", "in", "nb", "nn", "cmn"})
 STT_YALNIZ_INGILIZCE = {"parakeet_cpu_align"}
 STT_YALNIZ_GPU = {"crisperwhisper_turbo_ct2"}
 TTS_YALNIZ_GPU = {"voxcpm2"}
@@ -364,6 +367,9 @@ def uyumluluk_denetle(ayar: dict[str, Any]) -> list[Bulgu]:
     if stt in STT_YALNIZ_INGILIZCE and kaynak not in ("auto", "en"):
         hata(f"{stt} yalnız İngilizce kaynak çözer; kaynak_dil=en/auto ya da çok dilli motor seçin "
              "(faster-whisper, whisperx)", "transkripsiyon.motor", "transkripsiyon.kaynak_dil")
+    if stt == "tinyasr" and kaynak != "auto" and kaynak not in kayit.TINYASR_DILLERI | TINYASR_ES_KODLAR:
+        hata(f"tinyasr '{kaynak}' dilini çözemez; desteklenen bir dil ya da faster_whisper_ctc seçin",
+             "transkripsiyon.motor", "transkripsiyon.kaynak_dil")
     if stt in STT_YALNIZ_GPU and cihaz == "cpu":
         hata(f"{stt} yalnız NVIDIA GPU'da çalışır; işlemci için faster-whisper ya da "
              "parakeet_cpu_align seçin", "transkripsiyon.motor", "genel.cihaz")
@@ -445,13 +451,16 @@ _TTS_AUTO_NEDEN = {
 }
 
 
-def stt_auto_karar(gpu: bool, turbo_kurulu: bool) -> tuple[str, str]:
-    """transkripsiyon.motor="auto" kuralı (saf): (motor, neden kodu). Kod: turbo | turbo_yok | gpu_yok.
+def stt_auto_karar(gpu: bool, turbo_kurulu: bool, tinyasr: bool = False) -> tuple[str, str]:
+    """transkripsiyon.motor="auto" kuralı (saf): (motor, neden kodu). Kod: turbo | tinyasr | turbo_yok | gpu_yok.
 
-    Yedek faster-whisper metni + CTC kelime zamanı (ADR 0017); elle "faster-whisper" Whisper zamanını korur.
+    Sıra: kuruluysa CrisperWhisper Turbo; değilse TinyASR (`tinyasr`: bu bilgisayarda çalışabilir ve kaynak dil
+    destekli); o da olmazsa faster-whisper metni + CTC kelime zamanı (ADR 0017).
     """
     if gpu and turbo_kurulu:
         return "crisperwhisper_turbo_ct2", "turbo"
+    if tinyasr:
+        return "tinyasr", "tinyasr"
     return "faster_whisper_ctc", "turbo_yok" if gpu else "gpu_yok"
 
 
@@ -493,12 +502,20 @@ def tts_motoru_coz(ayar: dict[str, Any], gunluk: bool = False) -> str:
     return motor
 
 
+def tinyasr_kullanilabilir(kaynak_dil: str) -> bool:
+    """auto TinyASR'ı seçebilir mi: bu bilgisayarda çalışır ve elle verilen kaynak dili (varsa) destekler."""
+    if kaynak_dil != "auto" and kaynak_dil not in kayit.TINYASR_DILLERI | TINYASR_ES_KODLAR:
+        return False
+    return bool(kayit.motor("tinyasr").kurulu())
+
+
 def stt_secimi_coz(ayar: dict[str, Any], cihaz: str, hesap_tipi: str) -> tuple[str, str, str, str]:
     """(motor, model, hesap tipi, whisperx profili). "auto" motoru ve sabit sözleşmeli motorların modelini çözer."""
     stt = ayar["transkripsiyon.motor"]
     if stt == "auto":
         # Yedek faster-whisper metni + CTC kelime zamanı (ADR 0017); elle "faster-whisper" Whisper zamanını korur
-        stt = stt_auto_karar(cihaz == "cuda", cihaz == "cuda" and crisper_turbo_kurulu())[0]
+        stt = stt_auto_karar(cihaz == "cuda", cihaz == "cuda" and crisper_turbo_kurulu(),
+                             tinyasr_kullanilabilir(str(ayar.get("transkripsiyon.kaynak_dil") or "auto")))[0]
     if stt in STT_SABIT_PROFIL:
         model, hesap = STT_SABIT_PROFIL[stt]
         return stt, model, hesap, ""
@@ -510,6 +527,9 @@ def stt_auto_gerekcesi(stt: str, cihaz: str) -> str:
     if stt == "crisperwhisper_turbo_ct2":
         return ("transkripsiyon.motor=auto → crisperwhisper_turbo_ct2: GPU var ve kurulu (int8 ~1,4 GB VRAM, en hassas "
                 "kelime zamanı; ticari olmayan lisans)")
+    if stt == "tinyasr":
+        return ("transkripsiyon.motor=auto → tinyasr (işlemci): CrisperWhisper Turbo kullanılmıyor; yalnız gereken dil "
+                "modeli iner, kelime zamanı motordan")
     if cihaz == "cuda":
         return ("transkripsiyon.motor=auto → faster_whisper_ctc (GPU): CrisperWhisper Turbo kurulu değil; metin "
                 "faster-whisper, kelime zamanı CTC hizalama")
@@ -965,6 +985,9 @@ def dubconfig_olustur(ayar: dict[str, Any], kaynak: str | None = None) -> tuple[
         llm_backend=ceviri["llm_backend"],
         transcription_engine=stt,
         transcription_decoder_profile=whisperx_profili,
+        transcription_auto=ayar["transkripsiyon.motor"] == "auto",
+        transcription_auto_model=ayar["transkripsiyon.model"],
+        transcription_auto_compute=hesap_tipi_coz(ayar["transkripsiyon.hesap_tipi"], cihaz),
         crisper_language_detection_mode=ayar["transkripsiyon.crisper_dil_tespiti"],
         whisper_language=ayar["transkripsiyon.kaynak_dil"],
         whisper_vad_filter=ayar["transkripsiyon.vad"],

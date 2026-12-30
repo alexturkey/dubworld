@@ -35,8 +35,10 @@ account. Read them before sending content you do not own or that contains person
 child processes with their tools restricted (Claude Code: tools disabled, no session persistence; Codex: read-only
 sandbox); the job text above is passed on standard input.
 
-At run time model downloads are off (`HF_HUB_OFFLINE=1`, `HF_HUB_DISABLE_TELEMETRY=1`); set `DUBLAJ_CEVRIMICI=1` only
-if you want a missing model fetched. The web interface (`dubla-web`) listens on `127.0.0.1` only, with a per-session
+At run time Hugging Face library downloads are off (`HF_HUB_OFFLINE=1`, `HF_HUB_DISABLE_TELEMETRY=1`); set
+`DUBLAJ_CEVRIMICI=1` only if you want a missing model fetched. One exception: a missing TinyASR file (usually a
+language model) is downloaded during the job from a fixed address with a sha256 check (GitHub, Hugging Face), and its
+name and size are shown; none of your content is sent. The web interface (`dubla-web`) listens on `127.0.0.1` only, with a per-session
 token; it is not reachable from other machines.
 
 ### What is stored on your computer
@@ -104,8 +106,10 @@ belirlenir. Sahibi olmadığınız ya da kişisel veri içeren içeriği gönder
 olarak araçları kısıtlı çalışır (Claude Code: araçlar kapalı, oturum kalıcılığı yok; Codex: salt okunur kum havuzu);
 yukarıdaki iş metni standart girdiden verilir.
 
-Çalışma anında model indirme kapalıdır (`HF_HUB_OFFLINE=1`, `HF_HUB_DISABLE_TELEMETRY=1`); eksik bir modelin inmesini
-istiyorsanız yalnız o zaman `DUBLAJ_CEVRIMICI=1` verin. Web arayüzü (`dubla-web`) yalnız `127.0.0.1`'de, oturum
+Çalışma anında Hugging Face kütüphane indirmeleri kapalıdır (`HF_HUB_OFFLINE=1`, `HF_HUB_DISABLE_TELEMETRY=1`); eksik
+bir modelin inmesini istiyorsanız yalnız o zaman `DUBLAJ_CEVRIMICI=1` verin. Tek istisna: eksik bir TinyASR dosyası
+(genellikle bir dil modeli) iş sırasında sabit adresten, sha256 denetimiyle iner (GitHub, Hugging Face); adı ve boyutu
+ekrana yazılır; içeriğinizden hiçbir şey gönderilmez. Web arayüzü (`dubla-web`) yalnız `127.0.0.1`'de, oturum
 belirteciyle dinler; başka makinelerden erişilemez.
 
 ### Bilgisayarınızda ne saklanır

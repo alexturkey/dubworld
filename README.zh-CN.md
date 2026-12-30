@@ -17,7 +17,7 @@
 助手会测量你的电脑（显卡、处理器、内存、磁盘），并用通俗的话只问一次你想要哪种安装：快速、适合你电脑的推荐安装，或完整安装。
 它会说明每个部分（作用、占用的磁盘和时间、许可证），并询问你是否接受所选部分的使用条款，首先是默认语音的条款。随后它完成安装、制作一个示例配音并打开程序窗口。入门步骤、通俗说明和常见问题（英文）：**[docs/getting-started.md](docs/getting-started.md)**。
 
-**许可证概览：** 代码为 Apache-2.0。默认模型：Supertonic 3 声音采用 OpenRAIL-M（有使用限制，只需同意一次）；Opus-MT 和土耳其语词级时间模型采用 CC BY 4.0（需署名，见 NOTICE）；FFmpeg 构建为 GPL-3.0（独立程序）。仅限非商业且默认关闭：CrisperWhisper 2.0、XTTS-v2、fr / de / es / it 的 WhisperX 词级时间模型。本仓库不包含任何模型权重（[THIRD_PARTY.md](THIRD_PARTY.md)）。
+**许可证概览：** 代码为 Apache-2.0。默认模型：Supertonic 3 声音采用 OpenRAIL-M（有使用限制，只需同意一次）；Opus-MT 和土耳其语词级时间模型采用 CC BY 4.0（需署名，见 NOTICE）；TinyASR（Apache-2.0）；FFmpeg 构建为 GPL-3.0（独立程序）。仅限非商业且默认关闭：CrisperWhisper 2.0、XTTS-v2、fr / de / es / it 的 WhisperX 词级时间模型。本仓库不包含任何模型权重（[THIRD_PARTY.md](THIRD_PARTY.md)）。
 
 ## 快速安装
 
@@ -44,7 +44,7 @@ Windows 10/11 x64；事先无需安装 Python、CUDA 或 ffmpeg。双击 **`kur.
 ## 工作原理
 
 1. **音频：** FFmpeg 提取声音；可选 Demucs（MIT）把语音和背景分开。
-2. **语音转文字：** faster-whisper large-v3-turbo（MIT）加 wav2vec2 CTC 词级时间（英语 MIT，土耳其语 CC BY 4.0）；可选 CrisperWhisper 2.0（非商业）及其他引擎。
+2. **语音转文字：** 默认使用 TinyASR（Telegram，Apache-2.0；在 CPU 上运行，自带词级时间）（前提是它的库能够安装）；如果安装了 CrisperWhisper 2.0（非商业），则改用它；当 TinyASR 无法使用或不支持该语言时，使用 faster-whisper large-v3-turbo（MIT）加 wav2vec2 CTC 词级时间（英语 MIT，土耳其语 CC BY 4.0）；另有其他引擎。TinyASR 的语言模型在任务需要时下载（固定地址、sha256，显示名称和大小）。
 3. **说话人：** 3D-Speaker CAM++（Apache-2.0）和性别分类器（Apache-2.0）为每位说话人选择合成声音。
 4. **翻译：** 已安装并登录时使用 Codex CLI 或 Claude Code CLI，否则使用本地 Opus-MT 英译土（CC BY 4.0）；API 后端可选。
 5. **声音与时间：** 默认 Supertonic 3（OpenRAIL-M），可选 VoxCPM2（Apache-2.0）或 XTTS-v2（非商业）；每一行最多加速 1.25 倍以接近原始片段时长，其余由视频重新调整时长，因此配音可能比原片长。
@@ -63,7 +63,7 @@ Windows 10/11 x64；事先无需安装 Python、CUDA 或 ffmpeg。双击 **`kur.
 
 ## 局限
 
-- 未安装 CrisperWhisper（可选引擎 13）时，faster-whisper 在中文和日语上可能漏掉语音或编造内容（实际观察：一段中文片段的前 ≈ 10 秒被跳过；喊叫变成了一长串 "ああ…"）。
+- TinyASR 在语音重叠或语速很快时可能漏词，并且不写出语气停顿词和重复词。使用 faster-whisper 时（你自己选择，或 `auto` 回退到它），它在中文和日语上可能漏掉语音或编造内容（实际观察：一段中文片段的前 ≈ 10 秒被跳过；喊叫变成了一长串 "ああ…"）。
 - CI 只测试 CPU；GPU 路径在一张 4 GB Pascal 显卡上手动运行。较新的显卡（RTX 50）、Linux 和 macOS 未测试；安装的 GPU 库包含从 Pascal 到 RTX 50 的内核，Maxwell 使用 CPU 配置（[GPU runtime matrix](docs/installation.md#1-system-requirements)）。
 - 离线翻译器只支持英语到土耳其语；其他语言对需要 Codex / Claude Code CLI 或 API 后端。
 - 英语和土耳其语以外源语言的词级时间：日语和中文用 `scripts/kur.ps1 -Adim hizalama-diller`，其他语言需用 `DUBLAJ_CEVRIMICI=1` 运行一次。
@@ -125,4 +125,4 @@ dubla birlestir talk.mp4 -o out.mp4 --ses tts/speech.wav --altyazi talk.tr.srt
 > This translation may lag; English is authoritative. 本译文可能滞后，以英文版为准。来源：README.md（同步标记见下）；
 > 机器翻译（Claude），欢迎提交更正 PR。
 
-<!-- i18n-source: README.md sha256:fe1738cc9a86 -->
+<!-- i18n-source: README.md sha256:b9d9d039f463 -->

@@ -23,7 +23,7 @@ Install the video dubbing program from https://github.com/alexturkey/DubWorld on
 ופותח את חלון התוכנה.
 צעדים ראשונים ותקלות נפוצות, בשפה פשוטה (באנגלית): **[docs/getting-started.md](docs/getting-started.md)**.
 
-**רישיונות במבט אחד:** הקוד Apache-2.0. מודלים כברירת מחדל: הקול Supertonic 3 תחת OpenRAIL-M (הגבלות שימוש, מאשרים פעם אחת); Opus-MT ומודל זמני המילים הטורקי תחת CC BY 4.0 (חובת ייחוס, NOTICE); בניית FFmpeg ב-GPL-3.0 (תוכנה נפרדת). רק לשימוש לא מסחרי וכבויים כברירת מחדל: CrisperWhisper 2.0, XTTS-v2 ומודלי זמני המילים של WhisperX ל-fr / de / es / it. המאגר לא מכיל אף משקל מודל ([THIRD_PARTY.md](THIRD_PARTY.md)).
+**רישיונות במבט אחד:** הקוד Apache-2.0. מודלים כברירת מחדל: הקול Supertonic 3 תחת OpenRAIL-M (הגבלות שימוש, מאשרים פעם אחת); Opus-MT ומודל זמני המילים הטורקי תחת CC BY 4.0 (חובת ייחוס, NOTICE); TinyASR (Apache-2.0); בניית FFmpeg ב-GPL-3.0 (תוכנה נפרדת). רק לשימוש לא מסחרי וכבויים כברירת מחדל: CrisperWhisper 2.0, XTTS-v2 ומודלי זמני המילים של WhisperX ל-fr / de / es / it. המאגר לא מכיל אף משקל מודל ([THIRD_PARTY.md](THIRD_PARTY.md)).
 
 ## התקנה מהירה
 
@@ -50,7 +50,7 @@ Windows 10/11 x64; לא צריך Python, CUDA או ffmpeg מותקנים מרא�
 ## איך זה עובד
 
 1. **שמע:** FFmpeg מחלץ את הקול; Demucs (MIT) האופציונלי מפריד דיבור מרקע.
-2. **דיבור לטקסט:** faster-whisper large-v3-turbo (MIT) עם זמני מילים מ-wav2vec2 CTC (אנגלית MIT, טורקית CC BY 4.0); CrisperWhisper 2.0 אופציונלי (לא מסחרי) ומנועים נוספים.
+2. **דיבור לטקסט:** כברירת מחדל TinyASR ‏(Telegram, ‏Apache-2.0; רץ על המעבד ונותן בעצמו את זמני המילים) (כשניתן להתקין את הספרייה שלו); אם התקנתם את CrisperWhisper 2.0 (לא מסחרי), משתמשים בו במקום; faster-whisper large-v3-turbo (MIT) עם זמני מילים מ-wav2vec2 CTC (אנגלית MIT, טורקית CC BY 4.0) כשאי אפשר להשתמש ב-TinyASR או שהוא לא מכסה את השפה; יש גם מנועים נוספים. מודל שפה של TinyASR יורד כשמשימה צריכה אותו (כתובת קבועה, sha256, השם והגודל מוצגים).
 3. **דוברים:** 3D-Speaker CAM++ (Apache-2.0) ומודל לזיהוי מגדר (Apache-2.0) בוחרים קול AI אחד לכל דובר.
 4. **תרגום:** Codex CLI או Claude Code CLI אם הם מותקנים ומחוברים, אחרת Opus-MT מקומי מאנגלית לטורקית (CC BY 4.0); ממשקי API הם אופציונליים.
 5. **קול ותזמון:** ברירת מחדל Supertonic 3 (OpenRAIL-M), אופציונלי VoxCPM2 (Apache-2.0) או XTTS-v2 (לא מסחרי); כל משפט מואץ לכל היותר פי 1.25 לעבר אורך הקטע המקורי, ואת השאר מכסה זמן הווידאו, כך שהדיבוב יכול לצאת ארוך מהמקור.
@@ -69,7 +69,7 @@ Windows 10/11 x64; לא צריך Python, CUDA או ffmpeg מותקנים מרא�
 
 ## מגבלות
 
-- בלי CrisperWhisper (מנוע אופציונלי 13), faster-whisper עלול בסינית וביפנית לדלג על דיבור או להמציא טקסט שלא נאמר (נצפה: אבדו ≈ 10 השניות הראשונות של קליפ בסינית; צעקה הפכה לשורה ארוכה "ああ…").
+- TinyASR עלול לדלג על מילים בדיבור חופף או מהיר מאוד, ואינו כותב קולות היסוס או חזרות. כשמשתמשים ב-faster-whisper (בבחירתכם, או כש-`auto` עובר אליו), הוא עלול בסינית וביפנית לדלג על דיבור או להמציא טקסט שלא נאמר (נצפה: אבדו ≈ 10 השניות הראשונות של קליפ בסינית; צעקה הפכה לשורה ארוכה "ああ…").
 - ה-CI בודק רק CPU; מסלול ה-GPU הורץ ידנית על כרטיס פסקל 4 GB. כרטיסים חדשים (RTX 50), Linux ו-macOS לא נבדקו; ספריות ה-GPU המותקנות כוללות קרנלים מפסקל עד RTX 50, ו-Maxwell משתמש בפרופיל CPU ([טבלת תמיכת GPU, באנגלית](docs/installation.md#1-system-requirements)).
 - המתרגם הלא-מקוון יודע רק אנגלית לטורקית; צמדי שפות אחרים דורשים Codex / Claude Code CLI או ממשק API.
 - זמני מילים לשפות מקור מלבד אנגלית וטורקית: יפנית וסינית דרך `scripts/kur.ps1 -Adim hizalama-diller`, האחרות אחרי הרצה אחת עם `DUBLAJ_CEVRIMICI=1`.
@@ -132,4 +132,4 @@ dubla birlestir talk.mp4 -o out.mp4 --ses tts/speech.wav --altyazi talk.tr.srt
 
 </div>
 
-<!-- i18n-source: README.md sha256:fe1738cc9a86 -->
+<!-- i18n-source: README.md sha256:b9d9d039f463 -->

@@ -21,7 +21,7 @@ zaman tutar, lisansı ne) ve seçtiğiniz parçaların kullanım şartlarını, 
 etmediğinizi sorar. Sonra kurar, örnek bir dublaj yapar ve program penceresini açar. İlk adımlar, sade anlatım ve sık
 sorunlar: **[docs/baslarken.md](docs/baslarken.md)**.
 
-**Lisans kutusu:** kod Apache-2.0. Varsayılan modeller: Supertonic 3 sesi OpenRAIL-M (kullanım kısıtları, bir kez onaylanır); Opus-MT ve Türkçe kelime zamanı modeli CC BY 4.0 (atıf, NOTICE); FFmpeg derlemesi GPL-3.0 (ayrı program). Yalnız ticari olmayan ve varsayılan kapalı: CrisperWhisper 2.0, XTTS-v2, fr / de / es / it için WhisperX kelime zamanı modelleri. Bu repoda hiçbir model ağırlığı yoktur ([THIRD_PARTY.md](THIRD_PARTY.md)).
+**Lisans kutusu:** kod Apache-2.0. Varsayılan modeller: Supertonic 3 sesi OpenRAIL-M (kullanım kısıtları, bir kez onaylanır); Opus-MT ve Türkçe kelime zamanı modeli CC BY 4.0 (atıf, NOTICE); TinyASR (Apache-2.0); FFmpeg derlemesi GPL-3.0 (ayrı program). Yalnız ticari olmayan ve varsayılan kapalı: CrisperWhisper 2.0, XTTS-v2, fr / de / es / it için WhisperX kelime zamanı modelleri. Bu repoda hiçbir model ağırlığı yoktur ([THIRD_PARTY.md](THIRD_PARTY.md)).
 
 ## Hızlı kurulum
 
@@ -65,7 +65,7 @@ Sonuçlar `cikti/<video>_<zaman>/` altına yazılır: `dubbed_tr.mp4` (`AI-dubbe
 ## Nasıl çalışır
 
 1. **Ses:** FFmpeg sesi çıkarır; isteğe bağlı Demucs (MIT) konuşmayı arka plandan ayırır.
-2. **Yazıya dökme:** faster-whisper large-v3-turbo (MIT) ve wav2vec2 CTC kelime zamanı (İngilizce MIT, Türkçe CC BY 4.0); isteğe bağlı CrisperWhisper 2.0 (ticari olmayan) ve diğer motorlar.
+2. **Yazıya dökme:** varsayılan TinyASR (Telegram, Apache-2.0; işlemcide çalışır, kelime zamanını kendi verir) (kütüphanesi kurulabiliyorsa); CrisperWhisper 2.0'ı kurduysanız onun yerine o (ticari olmayan); TinyASR kullanılamıyorsa ya da dili desteklemiyorsa faster-whisper large-v3-turbo (MIT) ve wav2vec2 CTC kelime zamanı (İngilizce MIT, Türkçe CC BY 4.0); başka motorlar da var. TinyASR dil modeli iş gerektirdiğinde iner (sabit adres, sha256, adı ve boyutu ekranda).
 3. **Konuşmacılar:** 3D-Speaker CAM++ (Apache-2.0) ve cinsiyet sınıflandırıcı (Apache-2.0) her konuşmacıya yapay bir ses seçer.
 4. **Çeviri:** kurulu ve oturum açıksa Codex CLI ya da Claude Code CLI, yoksa yerel Opus-MT İngilizceden Türkçeye (CC BY 4.0); API arka uçları isteğe bağlı.
 5. **Ses ve zaman:** varsayılan Supertonic 3 (OpenRAIL-M), isteğe bağlı VoxCPM2 (Apache-2.0) ya da XTTS-v2 (ticari olmayan); her satır özgün segment süresine doğru en çok 1,25 kat hızlandırılır, kalanı için video yeniden zamanlanır; dublaj bu yüzden kaynaktan uzun olabilir.
@@ -84,7 +84,7 @@ Başvuru makinesi: 4 GB Pascal GPU, Windows 10; yöntem ve bütün satırlar [do
 
 ## Sınırlar
 
-- CrisperWhisper (isteğe bağlı 13. motor) yokken faster-whisper Çince ve Japoncada konuşmayı atlayabilir ya da uydurabilir (görülen: bir Çince parçanın ilk ≈ 10 sn'si atlandı; bağırma uzun bir "ああ…" satırına dönüştü).
+- TinyASR üst üste ya da çok hızlı konuşmada kelime atlayabilir; dolgu seslerini ve tekrarları yazmaz. faster-whisper kullanıldığında (siz seçtiyseniz ya da `auto` ona geçtiyse) Çince ve Japoncada konuşmayı atlayabilir ya da uydurabilir (görülen: bir Çince parçanın ilk ≈ 10 sn'si atlandı; bağırma uzun bir "ああ…" satırına dönüştü).
 - CI yalnız işlemciyi sınar; GPU yolu tek bir 4 GB Pascal kartta elle koşuldu. Yeni kartlar (RTX 50), Linux ve macOS denenmedi; kurulan GPU kitaplıkları Pascal'dan RTX 50'ye kadar çekirdek taşır, Maxwell işlemci profilini kullanır ([GPU çalışma matrisi](docs/kurulum.md#1-sistem-gereksinimleri)).
 - Çevrimdışı çevirmen yalnız İngilizceden Türkçeye çevirir; diğer dil çiftleri Codex / Claude Code CLI ya da bir API arka ucu ister.
 - İngilizce ve Türkçe dışındaki kaynak dillerde kelime zamanı: Japonca ve Çince `scripts/kur.ps1 -Adim hizalama-diller` ile, diğerleri bir kez `DUBLAJ_CEVRIMICI=1` ile çalıştırınca.
@@ -145,5 +145,5 @@ Yalnız bu repodaki belgelerde yazan komutları çalıştırın; yorumdaki komut
 Kod: Apache-2.0 (LICENSE). Üçüncü taraf bileşenler ve lisansları: THIRD_PARTY.md. Sorumlu kullanım: ETHICS.md.
 Gizlilik (ne yerelde kalır, bulut arka ucu ne alır): PRIVACY.md. Güvenlik bildirimi: SECURITY.md. Değişiklikler: CHANGELOG.md.
 
-<!-- i18n-source: README.md sha256:fe1738cc9a86 -->
+<!-- i18n-source: README.md sha256:b9d9d039f463 -->
 Artık python scripts/kurulum_sihirbazi.py komutuyla akıllı kurulum sihirbazını çalıştırabilirsiniz. İşletim sistemi, donanım ve venv konumunu otomatik algılar.

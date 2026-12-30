@@ -101,6 +101,8 @@ pad. Timeout `max(120, 90 + minutes × 8)` s.
   Parakeet so the first word is not clipped; subtracted exactly once.
 - **VAD per engine:** faster-whisper (non-distil) Silero 0.5 / 500 ms / pad 300 ms; distil off; WhisperX pyannote on CPU;
   Parakeet only to propose cut points above 399 s; CrisperWhisper Silero on CPU.
+- **TinyASR order:** `transkripsiyon.kaynak_dil` → supported platform language → detection from speech. If `auto` chose
+  TinyASR and the guess on short speech is unsure, faster-whisper is used instead ([tinyasr.md](../motorlar/tinyasr.md)).
 - **Language detection order:** platform/user language → configured language → engine auto-detect. The distil (English
   only) gate: with `auto`, detect on 3 VAD segments; distil stays only if the language is `en` with P(en) ≥ 0.90,
   otherwise switch to WhisperX turbo fp32 (logged). Measured: English P(en)=0.995 stayed on distil; an Indonesian clip (P(en)=0.767) switched and was

@@ -21,7 +21,7 @@ komponen (fungsinya, ruang disk yang dipakai, lama pemasangan, lisensinya) dan, 
 menyetujui syarat penggunaan komponen yang dipilih. Setelah itu ia memasang, membuat contoh dubbing, dan membuka jendela program.
 Langkah pertama dan masalah yang sering muncul, dengan bahasa sederhana (dalam bahasa Inggris): **[docs/getting-started.md](docs/getting-started.md)**.
 
-**Ringkasan lisensi:** kode Apache-2.0. Model bawaan: suara Supertonic 3 di bawah OpenRAIL-M (ada batasan penggunaan, disetujui sekali); Opus-MT dan model waktu kata bahasa Turki di bawah CC BY 4.0 (wajib mencantumkan atribusi, NOTICE); build FFmpeg GPL-3.0 (program terpisah). Hanya untuk penggunaan non-komersial dan nonaktif secara bawaan: CrisperWhisper 2.0, XTTS-v2, serta model waktu kata WhisperX untuk fr / de / es / it. Repositori ini tidak berisi bobot model apa pun ([THIRD_PARTY.md](THIRD_PARTY.md)).
+**Ringkasan lisensi:** kode Apache-2.0. Model bawaan: suara Supertonic 3 di bawah OpenRAIL-M (ada batasan penggunaan, disetujui sekali); Opus-MT dan model waktu kata bahasa Turki di bawah CC BY 4.0 (wajib mencantumkan atribusi, NOTICE); TinyASR (Apache-2.0); build FFmpeg GPL-3.0 (program terpisah). Hanya untuk penggunaan non-komersial dan nonaktif secara bawaan: CrisperWhisper 2.0, XTTS-v2, serta model waktu kata WhisperX untuk fr / de / es / it. Repositori ini tidak berisi bobot model apa pun ([THIRD_PARTY.md](THIRD_PARTY.md)).
 
 ## Pemasangan cepat
 
@@ -48,7 +48,7 @@ Untuk dubbing ke bahasa Indonesia gunakan `--ayar genel.hedef_dil=id` (terjemaha
 ## Cara kerjanya
 
 1. **Audio:** FFmpeg mengambil suaranya; Demucs (MIT) opsional memisahkan ucapan dari latar belakang.
-2. **Ucapan ke teks:** faster-whisper large-v3-turbo (MIT) dengan waktu kata wav2vec2 CTC (Inggris MIT, Turki CC BY 4.0); CrisperWhisper 2.0 opsional (non-komersial) dan mesin lain.
+2. **Ucapan ke teks:** secara bawaan TinyASR (Telegram, Apache-2.0; berjalan di CPU dan memberi waktu kata sendiri) (bila pustakanya dapat dipasang); jika Anda memasang CrisperWhisper 2.0 (non-komersial), itu yang dipakai; faster-whisper large-v3-turbo (MIT) dengan waktu kata wav2vec2 CTC (Inggris MIT, Turki CC BY 4.0) bila TinyASR tidak dapat dipakai atau tidak mencakup bahasanya; ada juga mesin lain. Model bahasa TinyASR diunduh saat sebuah pekerjaan memerlukannya (alamat tetap, sha256, nama dan ukuran ditampilkan).
 3. **Pembicara:** 3D-Speaker CAM++ (Apache-2.0) dan model pengenal jenis kelamin (Apache-2.0) memilih satu suara AI untuk setiap pembicara.
 4. **Terjemahan:** Codex CLI atau Claude Code CLI jika terpasang dan sudah login, jika tidak Opus-MT lokal Inggris ke Turki (CC BY 4.0); backend API bersifat opsional.
 5. **Suara dan waktu:** Supertonic 3 bawaan (OpenRAIL-M), VoxCPM2 (Apache-2.0) atau XTTS-v2 (non-komersial) opsional; setiap baris dipercepat paling banyak 1,25 kali menuju waktu segmen aslinya, sisanya diatur lewat waktu video, jadi hasil dubbing bisa lebih panjang dari aslinya.
@@ -67,7 +67,7 @@ Komputer acuan: GPU Pascal 4 GB, Windows 10; metode dan semua baris ada di [docs
 
 ## Batasan
 
-- Tanpa CrisperWhisper (mesin opsional 13), faster-whisper bisa melewatkan ucapan atau mengarang teks yang tidak pernah diucapkan dalam bahasa Mandarin dan Jepang (pernah terlihat: ≈ 10 detik pertama sebuah klip Mandarin hilang; sebuah teriakan menjadi baris "ああ…" yang panjang).
+- TinyASR bisa melewatkan kata pada ucapan yang tumpang tindih atau sangat cepat, dan tidak menuliskan suara jeda atau pengulangan. Bila faster-whisper dipakai (pilihan Anda, atau `auto` beralih ke sana), ia bisa melewatkan ucapan atau mengarang teks yang tidak pernah diucapkan dalam bahasa Mandarin dan Jepang (pernah terlihat: ≈ 10 detik pertama sebuah klip Mandarin hilang; sebuah teriakan menjadi baris "ああ…" yang panjang).
 - CI hanya menguji CPU; jalur GPU dijalankan manual di kartu Pascal 4 GB. Kartu baru (RTX 50), Linux, dan macOS belum diuji; pustaka GPU yang dipasang memuat kernel dari Pascal sampai RTX 50, dan Maxwell memakai profil CPU ([tabel dukungan GPU, dalam bahasa Inggris](docs/installation.md#1-system-requirements)).
 - Penerjemah offline hanya bisa Inggris ke Turki; pasangan bahasa lain membutuhkan Codex / Claude Code CLI atau backend API.
 - Waktu kata untuk bahasa sumber selain Inggris dan Turki: Jepang dan Mandarin lewat `scripts/kur.ps1 -Adim hizalama-diller`, bahasa lain setelah sekali dijalankan dengan `DUBLAJ_CEVRIMICI=1`.
@@ -128,4 +128,4 @@ Jalankan hanya perintah yang tertulis di dokumen repositori ini; jika ragu soal 
 Kode: Apache-2.0 (LICENSE). Komponen pihak ketiga dan lisensinya: THIRD_PARTY.md. Penggunaan yang bertanggung jawab: ETHICS.md.
 Privasi (apa yang tetap di komputer Anda, apa yang diterima backend cloud): PRIVACY.md. Laporan keamanan: SECURITY.md. Perubahan: CHANGELOG.md.
 
-<!-- i18n-source: README.md sha256:fe1738cc9a86 -->
+<!-- i18n-source: README.md sha256:b9d9d039f463 -->

@@ -139,6 +139,7 @@ def test_auto_crisper_cozumu_sabit_modeli_kullanir(monkeypatch):
     # Önceki hata: auto -> crisperwhisper_turbo_ct2 seçiliyor ama model large-v3-turbo / float16 geçiyordu;
     # motor yalnız CrisperWhisper2.0_turbo + int8 kabul ettiği için GPU'da Önerilen akış düşüyordu.
     monkeypatch.setattr(yapilandirma, "crisper_turbo_kurulu", lambda: True)
+    monkeypatch.setattr(yapilandirma, "tinyasr_kullanilabilir", lambda _dil: False)
     ayar = ayarlari_yukle()
     assert stt_secimi_coz(ayar, "cuda", "float16")[:3] == ("crisperwhisper_turbo_ct2", "CrisperWhisper2.0_turbo", "int8")
     assert stt_secimi_coz(ayar, "cpu", "int8")[:3] == ("faster_whisper_ctc", "large-v3-turbo", "int8")

@@ -303,7 +303,7 @@ def test_tablo_koddaki_hizalayiciyla_eslesir(motor):
 
 def test_ctc_disi_motorlar():
     ctc_disi = {m for m, z in zk.ZAMAN_KAYNAKLARI.items() if not z.ctc}
-    assert ctc_disi == {"faster-whisper"}
+    assert ctc_disi == {"faster-whisper", "tinyasr"}
 
 
 def test_bilinmeyen_motor_acik_hata():
@@ -320,6 +320,7 @@ def test_auto_secimi_zaman_kaynagi(monkeypatch, cihaz, kurulu, motor, kaynak):
     from dublaj_hatti import yapilandirma
 
     monkeypatch.setattr(yapilandirma, "crisper_turbo_kurulu", lambda: kurulu)
+    monkeypatch.setattr(yapilandirma, "tinyasr_kullanilabilir", lambda _dil: False)  # eski yedek yol
     ayar = {"transkripsiyon.motor": "auto", "transkripsiyon.model": "large-v3-turbo",
             "transkripsiyon.whisperx_profili": "auto"}
     secilen = yapilandirma.stt_secimi_coz(ayar, cihaz, "int8")[0]

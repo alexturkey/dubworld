@@ -21,7 +21,7 @@ fungsinya, berapa ruang yang diambil, berapa lama, apa lesennya) dan, bermula de
 menerima syarat penggunaan komponen yang dipilih. Selepas itu ia memasang, membuat contoh alih suara dan membuka tetingkap program.
 Langkah pertama dan masalah biasa, diterangkan dengan mudah (dalam bahasa Inggeris): **[docs/getting-started.md](docs/getting-started.md)**.
 
-**Lesen secara ringkas:** kod Apache-2.0. Model lalai: suara Supertonic 3 di bawah OpenRAIL-M (sekatan penggunaan, diterima sekali); Opus-MT dan model masa perkataan bahasa Turki di bawah CC BY 4.0 (atribusi wajib, NOTICE); binaan FFmpeg GPL-3.0 (program berasingan). Hanya untuk kegunaan bukan komersial dan dimatikan secara lalai: CrisperWhisper 2.0, XTTS-v2 dan model masa perkataan WhisperX untuk fr / de / es / it. Repositori ini tidak mengandungi sebarang pemberat model ([THIRD_PARTY.md](THIRD_PARTY.md)).
+**Lesen secara ringkas:** kod Apache-2.0. Model lalai: suara Supertonic 3 di bawah OpenRAIL-M (sekatan penggunaan, diterima sekali); Opus-MT dan model masa perkataan bahasa Turki di bawah CC BY 4.0 (atribusi wajib, NOTICE); TinyASR (Apache-2.0); binaan FFmpeg GPL-3.0 (program berasingan). Hanya untuk kegunaan bukan komersial dan dimatikan secara lalai: CrisperWhisper 2.0, XTTS-v2 dan model masa perkataan WhisperX untuk fr / de / es / it. Repositori ini tidak mengandungi sebarang pemberat model ([THIRD_PARTY.md](THIRD_PARTY.md)).
 
 ## Pemasangan pantas
 
@@ -48,7 +48,7 @@ Alih suara ke bahasa Melayu belum tersedia, kerana enjin suara belum boleh memba
 ## Cara ia berfungsi
 
 1. **Audio:** FFmpeg mengeluarkan bunyi; Demucs (MIT) pilihan memisahkan pertuturan daripada latar belakang.
-2. **Pertuturan ke teks:** faster-whisper large-v3-turbo (MIT) dengan masa perkataan wav2vec2 CTC (Inggeris MIT, Turki CC BY 4.0); CrisperWhisper 2.0 pilihan (bukan komersial) dan enjin lain.
+2. **Pertuturan ke teks:** secara lalai TinyASR (Telegram, Apache-2.0; berjalan pada CPU dan memberi masa perkataan sendiri) (jika pustakanya boleh dipasang); jika anda memasang CrisperWhisper 2.0 (bukan komersial), ia digunakan sebagai ganti; faster-whisper large-v3-turbo (MIT) dengan masa perkataan wav2vec2 CTC (Inggeris MIT, Turki CC BY 4.0) apabila TinyASR tidak dapat digunakan atau tidak meliputi bahasa itu; ada juga enjin lain. Model bahasa TinyASR dimuat turun apabila sesuatu kerja memerlukannya (alamat tetap, sha256, nama dan saiz dipaparkan).
 3. **Penutur:** 3D-Speaker CAM++ (Apache-2.0) dan model pengecam jantina (Apache-2.0) memilih satu suara AI untuk setiap penutur.
 4. **Terjemahan:** Codex CLI atau Claude Code CLI jika dipasang dan sudah log masuk, jika tidak Opus-MT tempatan Inggeris ke Turki (CC BY 4.0); bahagian belakang API adalah pilihan.
 5. **Suara dan masa:** lalai Supertonic 3 (OpenRAIL-M), pilihan VoxCPM2 (Apache-2.0) atau XTTS-v2 (bukan komersial); setiap ayat dipercepat paling banyak 1.25 kali ke arah masa segmen asal, bakinya diselaraskan melalui masa video, jadi alih suara boleh lebih panjang daripada asal.
@@ -67,7 +67,7 @@ Komputer rujukan: GPU Pascal 4 GB, Windows 10; kaedah dan semua baris dalam [doc
 
 ## Had
 
-- Tanpa CrisperWhisper (enjin pilihan 13), faster-whisper boleh terlepas pertuturan atau mereka teks yang tidak pernah diucapkan dalam bahasa Cina dan Jepun (pernah dilihat: ≈ 10 saat pertama sebuah klip Cina hilang; satu jeritan menjadi baris "ああ…" yang panjang).
+- TinyASR boleh terlepas perkataan dalam pertuturan yang bertindih atau sangat laju, dan tidak menulis bunyi ragu atau ulangan. Apabila faster-whisper digunakan (pilihan anda, atau `auto` beralih kepadanya), ia boleh terlepas pertuturan atau mereka teks yang tidak pernah diucapkan dalam bahasa Cina dan Jepun (pernah dilihat: ≈ 10 saat pertama sebuah klip Cina hilang; satu jeritan menjadi baris "ああ…" yang panjang).
 - CI hanya menguji CPU; laluan GPU dijalankan secara manual pada kad Pascal 4 GB. Kad baharu (RTX 50), Linux dan macOS belum diuji; pustaka GPU yang dipasang mempunyai kernel dari Pascal hingga RTX 50, dan Maxwell menggunakan profil CPU ([jadual sokongan GPU, dalam bahasa Inggeris](docs/installation.md#1-system-requirements)).
 - Penterjemah luar talian hanya Inggeris ke Turki; pasangan bahasa lain memerlukan Codex / Claude Code CLI atau bahagian belakang API.
 - Masa perkataan untuk bahasa sumber selain Inggeris dan Turki: Jepun dan Cina melalui `scripts/kur.ps1 -Adim hizalama-diller`, yang lain selepas sekali dijalankan dengan `DUBLAJ_CEVRIMICI=1`.
@@ -128,4 +128,4 @@ Jalankan hanya arahan yang ditulis dalam dokumen repositori ini; jika anda tidak
 Kod: Apache-2.0 (LICENSE). Komponen pihak ketiga dan lesennya: THIRD_PARTY.md. Penggunaan bertanggungjawab: ETHICS.md.
 Privasi (apa yang kekal di komputer anda, apa yang diterima bahagian belakang awan): PRIVACY.md. Laporan keselamatan: SECURITY.md. Perubahan: CHANGELOG.md.
 
-<!-- i18n-source: README.md sha256:fe1738cc9a86 -->
+<!-- i18n-source: README.md sha256:b9d9d039f463 -->

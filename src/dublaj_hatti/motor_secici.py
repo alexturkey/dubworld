@@ -43,7 +43,11 @@ def motor_secici_verisi(ayar: dict[str, Any] | None = None, gpu: bool | None = N
     stt_durum, tts_durum = kurulu("stt"), kurulu("tts")
     stt = [_satir(m.ad, gpu, bool(stt_durum.get(m.ad))) for m in kayit.motorlar("stt")]
     tts = [_satir(m.ad, gpu, bool(tts_durum.get(m.ad))) for m in kayit.motorlar("tts")]
-    stt_secilen, stt_kod = yapilandirma.stt_auto_karar(gpu, gpu and bool(stt_durum.get("crisperwhisper_turbo_ct2")))
+    kaynak_dil = str(ayar.get("transkripsiyon.kaynak_dil") or "auto")
+    tinyasr = bool(stt_durum.get("tinyasr")) and (
+        kaynak_dil == "auto" or kaynak_dil in kayit.TINYASR_DILLERI | yapilandirma.TINYASR_ES_KODLAR)
+    stt_secilen, stt_kod = yapilandirma.stt_auto_karar(
+        gpu, gpu and bool(stt_durum.get("crisperwhisper_turbo_ct2")), tinyasr)
     tts_secilen, tts_kod = yapilandirma.tts_auto_karar(
         ayar.get("genel.dublaj_kipi") == "full_text", gpu, gpu and bool(tts_durum.get("voxcpm2")))
     return {

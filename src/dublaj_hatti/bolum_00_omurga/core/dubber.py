@@ -94,7 +94,9 @@ from dublaj_hatti.bolum_30_hizalama_ve_segment.nihai_dublaj_segmentleri import (
     NihaiDublajSegmenti as Segment,
     ZAMAN_KARSILASTIRMA_TOLERANSI,
     nihai_dublaj_segmentlerini_olustur,
+    zamanli_kelimeleri_metne_birlestir,
 )
+from dublaj_hatti.bolum_00_omurga.runtime import tinyasr_runtime
 from dublaj_hatti.bolum_00_omurga.full_metin_dublaji import (
     FullTextAudioChunk,
     FullTextSpeechWindow,
@@ -229,6 +231,8 @@ def _transcribe_youtube_json3(
 def _transcription_engine_contract_inputs(engine_name: str) -> dict[str, Any]:
     if engine_name == CRISPERWHISPER_TURBO_CT2_ENGINE:
         return crisperwhisper_turbo_ct2_contract_inputs()
+    if engine_name == "tinyasr":
+        return tinyasr_runtime.contract_inputs()
     if engine_name == "parakeet_cpu_align":
         return {
             "parakeet_alignment_input_contract_version": PARAKEET_ALIGNMENT_INPUT_CONTRACT_VERSION,
@@ -676,6 +680,11 @@ class DubConfig:
     llm_backend: str = ""
     transcription_engine: str = "faster-whisper"
     transcription_decoder_profile: str = ""
+    # transkripsiyon.motor=auto ile mi seçildi; öyleyse TinyASR yedeğe düşebilir ve devam eden işte kayıtlı motor kalır.
+    # auto_model / auto_compute: yedek faster-whisper'ın kullanacağı ayarlar.
+    transcription_auto: bool = False
+    transcription_auto_model: str = "large-v3-turbo"
+    transcription_auto_compute: str = "int8"
     crisper_language_detection_mode: str = CRISPER_GLOBAL_FIRST_WINDOW_LANGUAGE_MODE
     transcription_runtime_engine: str = ""
     transcription_runtime_model_name: str = ""
@@ -2118,6 +2127,7 @@ _transcription_engine_display_names = {
     "crisperwhisper_turbo_ct2": "CrisperWhisper2.0 Turbo CT2 (istege bagli, ticari olmayan)",
     "parakeet_cpu_align": "Parakeet Unified EN INT8 CPU + CTC",
     "youtube_translate": "YouTube json3 altyazi + CTC (istege bagli, yt-dlp)",
+    "tinyasr": "TinyASR CPU",
 }
 
 
@@ -2530,6 +2540,95 @@ def _transcribe_crisperwhisper_turbo_ct2(
     return segments, detected_language, final_aligned
 
 
+def _faster_whisper_ctc_kurulu() -> bool:
+    from dublaj_hatti import kayit
+
+    return bool(kayit.motor(FASTER_WHISPER_CTC_ENGINE).kurulu())
+
+
+def _tinyasr_yedegine_gec(wav_path, cfg, run_dir, platform_lang, source_url, asr_time_offset, full_text_mode,
+                          prepare_final_segments, sorun) -> Tuple[List[Segment], str, Dict]:
+    """motor=auto: TinyASR yerine faster-whisper + CTC. Karar günlüğe, iş klasörüne ve meta.json'a yazılır."""
+    logger.warning("OTOMATIK GECIS: TinyASR yerine faster-whisper + CTC kullanilacak. Neden: %s", sorun)
+    cfg.transcription_runtime_engine = FASTER_WHISPER_CTC_ENGINE
+    cfg.transcription_runtime_model_name = cfg.transcription_auto_model
+    cfg.transcription_runtime_compute_type = cfg.transcription_auto_compute
+    cfg.transcription_fallback_applied = True
+    cfg.transcription_fallback_reason = f"tinyasr_{sorun.neden}"
+    os.makedirs(run_dir, exist_ok=True)
+    with open(os.path.join(run_dir, "transcription_tinyasr_fallback.json"), "w", encoding="utf-8") as file:
+        json.dump({"selected_engine": "tinyasr", "actual_engine": FASTER_WHISPER_CTC_ENGINE,
+                   "reason": cfg.transcription_fallback_reason, "detail": str(sorun)}, file, ensure_ascii=False,
+                  indent=2)
+    yedek = replace(cfg, transcription_engine=FASTER_WHISPER_CTC_ENGINE, model_name=cfg.transcription_auto_model,
+                    compute_type=cfg.transcription_auto_compute, transcription_decoder_profile="",
+                    transcription_runtime_decoder_profile="")
+    # TinyASR baştaki sessizlik payını kullanmaz; yedek motor kullanır (ASR_LEADING_PAD_ENGINES).
+    padded, pad = _prepare_audio_for_asr_transcription(wav_path, yedek, run_dir)
+    return transcribe_and_align(
+        padded, yedek, run_dir, platform_lang=platform_lang, source_url=source_url,
+        asr_time_offset=asr_time_offset + pad, full_text_mode=full_text_mode,
+        prepare_final_segments=prepare_final_segments,
+    )
+
+
+def _kayitli_motoru_surdur(cfg: DubConfig, stages: Dict[str, Any]) -> None:
+    """motor=auto ile devam eden iş, ilk koşuda çözülen motorla sürer (checkpoint kaydı). Böylece güncelleme ya da
+    sonradan kurulan bir motor var olan transkripti geçersiz kılmaz."""
+    if not cfg.transcription_auto:
+        return
+    transkripsiyon = dict((stages.get("transkripsiyon") or {}).get("inputs") or {})
+    hazirlik = dict((stages.get("asr_sesi_hazirlama") or {}).get("inputs") or {})
+    motor = str(transkripsiyon.get("engine") or hazirlik.get("transcription_engine") or "")
+    if not motor:
+        return
+    if motor != cfg.transcription_engine:
+        logger.info("Devam: bu is %s motoruyla baslamisti; transkripsiyon.motor=auto o motorla surer", motor)
+    cfg.transcription_engine = motor
+    cfg.model_name = str(transkripsiyon.get("model_name") or cfg.model_name)
+    cfg.compute_type = str(transkripsiyon.get("compute_type") or cfg.compute_type)
+    cfg.transcription_decoder_profile = str(transkripsiyon.get("decoder_profile") or "")
+
+
+def _transcribe_tinyasr(
+    wav_path: str,
+    cfg: DubConfig,
+    run_dir: str,
+    platform_lang: Optional[str],
+    full_text_mode: bool,
+    prepare_final_segments: bool,
+    source_url: str = "",
+    asr_time_offset: float = 0.0,
+) -> Tuple[List[Segment], str, Dict]:
+    """TinyASR: kelime zamanı motordan gelir (CTC yok, baştaki sessizlik payı yok). Dil: elle verilen kaynak dil,
+    platform dili, o da yoksa sesten tanıma. Elle seçilen motorda hata açık yükselir; yalnız motor=auto iken ve
+    yalnız TinyAsrYedek nedenlerinde faster-whisper + CTC yoluna görünür uyarıyla geçilir."""
+    try:
+        data = tinyasr_runtime.transcribe(
+            wav_path, run_dir, language=cfg.whisper_language, platform_language=platform_lang or "",
+            otomatik=cfg.transcription_auto,
+        )
+    except tinyasr_runtime.TinyAsrYedek as sorun:
+        if not cfg.transcription_auto or (sorun.neden == "indirme" and not _faster_whisper_ctc_kurulu()):
+            raise
+        return _tinyasr_yedegine_gec(wav_path, cfg, run_dir, platform_lang, source_url, asr_time_offset,
+                                     full_text_mode, prepare_final_segments, sorun)
+    words = data["words"]
+    detected_language = data["language"]
+    raw = {"raw_result_path": tinyasr_runtime.RESULT_NAME}
+    logger.info("TinyASR tamamlandi. Dil: %s (%s), Kelime: %d", detected_language, data["language_source"], len(words))
+    text = zamanli_kelimeleri_metne_birlestir(words)
+    tek = Segment(index=1, start=float(words[0]["start"]), end=float(words[-1]["end"]), text=text,
+                  words=[] if full_text_mode else list(words))
+    if full_text_mode:
+        return [tek], detected_language, {"segments": [], **raw}
+    if not prepare_final_segments:
+        aligned = {"segments": [{"start": tek.start, "end": tek.end, "text": text, "words": words}], **raw}
+        return [tek], detected_language, aligned
+    segments, aligned = _nihai_kaynak_segmentlerini_olustur(words)
+    return segments, detected_language, {**aligned, **raw}
+
+
 def transcribe_and_align(
     wav_path: str,
     cfg: DubConfig,
@@ -2564,6 +2663,10 @@ def transcribe_and_align(
         cfg.transcription_runtime_decoder_profile = cfg.transcription_decoder_profile
 
     platform_lang = _sabit_dil_platform_yerine(engine_name, cfg, platform_lang)
+    if engine_name == "tinyasr":
+        return _transcribe_tinyasr(wav_path, cfg, run_dir, platform_lang, full_text_mode, prepare_final_segments,
+                                   source_url, asr_time_offset)
+
     if engine_name == CRISPERWHISPER_TURBO_CT2_ENGINE:
         return _transcribe_crisperwhisper_turbo_ct2(
             wav_path,
@@ -4137,6 +4240,10 @@ def full_dub_pipeline(source: str, base_dir: str, cfg: Optional[DubConfig] = Non
     checkpoint_store.acquire()
 
     try:
+        _kayitli_motoru_surdur(cfg, checkpoint_store.state.get("stages") or {})
+        cfg.transcription_decoder_profile = resolve_transcription_decoder_profile(
+            cfg.transcription_engine, cfg.model_name, cfg.compute_type, cfg.transcription_decoder_profile
+        )
         source_stage_inputs = {"source": source}
         if checkpoint_store.can_restore("video_indirme_veya_kopyalama", 2, 1, source_stage_inputs):
             source_payload = checkpoint_store.stage_payload("video_indirme_veya_kopyalama")

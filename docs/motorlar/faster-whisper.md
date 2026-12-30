@@ -2,7 +2,7 @@
 
 [Türkçe](#türkçe) · registry row: `src/dublaj_hatti/kayit.py` (`dubla kontrol` shows whether it is installed)
 
-**What it does:** Speech-to-text with Whisper large-v3-turbo on CTranslate2; word times are Whisper's own (cross-attention) timestamps, **no CTC**. Chosen only explicitly: the recommended flow (`auto`) uses [faster_whisper_ctc](faster_whisper_ctc.md) instead (same recogniser, CTC word times).
+**What it does:** Speech-to-text with Whisper large-v3-turbo on CTranslate2; word times are Whisper's own (cross-attention) timestamps, **no CTC**. Chosen only explicitly: where `auto` needs Whisper it uses [faster_whisper_ctc](faster_whisper_ctc.md) instead (same recogniser, CTC word times).
 
 | | |
 |---|---|
@@ -12,7 +12,7 @@
 | Install | base install (`scripts/kur.ps1`, step `modeller`) |
 | Hardware | GPU int8 ~1.15 GB / float32 ~3.45 GB VRAM (measured); CPU int8 works (speed not measured) |
 | Languages | multilingual; `distil-*` models are English only |
-| Default | off (explicit choice); `auto` falls back to `faster_whisper_ctc` |
+| Default | off (explicit choice); `auto` uses `faster_whisper_ctc`, after TinyASR |
 
 **Settings**
 
@@ -51,7 +51,7 @@
 
 Kayıt satırı: `src/dublaj_hatti/kayit.py` (kurulu olup olmadığını `dubla kontrol` gösterir)
 
-**Ne yapar:** CTranslate2 üzerinde Whisper large-v3-turbo ile konuşmadan metne dönüştürme; kelime zamanları Whisper'ın kendi (çapraz dikkat, cross-attention) zaman damgalarıdır, **CTC yok**. Yalnız açıkça seçilir: önerilen akış (`auto`), CrisperWhisper yoksa bunun yerine [faster_whisper_ctc](faster_whisper_ctc.md) kullanır (aynı tanıyıcı, CTC kelime zamanları).
+**Ne yapar:** CTranslate2 üzerinde Whisper large-v3-turbo ile konuşmadan metne dönüştürme; kelime zamanları Whisper'ın kendi (çapraz dikkat, cross-attention) zaman damgalarıdır, **CTC yok**. Yalnız açıkça seçilir: `auto` Whisper gerektiğinde bunun yerine [faster_whisper_ctc](faster_whisper_ctc.md) kullanır (aynı tanıyıcı, CTC kelime zamanları).
 
 | | |
 |---|---|
@@ -61,7 +61,7 @@ Kayıt satırı: `src/dublaj_hatti/kayit.py` (kurulu olup olmadığını `dubla 
 | Kurulum | temel kurulum (`scripts/kur.ps1`, `modeller` adımı) |
 | Donanım | GPU int8 ~1.15 GB / float32 ~3.45 GB VRAM (ölçüldü); CPU int8 çalışır (hız ölçülmedi) |
 | Diller | çok dilli; `distil-*` modelleri yalnız İngilizce |
-| Varsayılan | kapalı (açık seçim); `auto` `faster_whisper_ctc`'ye düşer |
+| Varsayılan | kapalı (açık seçim); `auto` TinyASR'dan sonra `faster_whisper_ctc` kullanır |
 
 **Ayarlar**
 
