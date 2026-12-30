@@ -716,8 +716,8 @@
    "ad": "TinyASR",
    "url": "https://github.com/alexturkey/dubworld/releases/download/v0.1.0-tinyasr.1/tinyasr.dll",
    "hedef": "runtime_assets/model_cache/tinyasr/tinyasr.dll",
-   "sha256": "CI_CIKTISINDAN_DOLDURULACAK",
-   "boyut": 0,
+   "sha256": "9897e49d39c3fbe9109b7ffba3415be76343262b35d1bce3067935646bb35a96",
+   "boyut": 1319936,
    "lisans": "Apache-2.0",
    "kaynak": "https://github.com/dkaraush/tinyasr/tree/c2e03f26442ab2e4b9e14c3919a85eede2f86d84"
   },
