@@ -91,3 +91,19 @@ def test_voxcpm2_sureye_uyan_adayi_secer(monkeypatch, tmp_path):
         [_segment(1, "uzun aday", 0.0, 2.0)], _cfg(), str(tmp_path), {"1": ["uzun aday", "uygun aday"]})
     assert sonuc.selected_texts_by_id == {"1": "uygun aday"}
     assert abs(len(sonuc.tts_result.segment_audios[1]) / 16000 - 2.0) < 0.1
+
+
+def test_cevrilmemis_aday_seslendirmeye_tasinmaz():
+    segmentler = [_segment(1, "Merhaba dostum", 0, 1)]
+    segmentler[0].original_source_text = "Hello there my friend"
+    ceviri = SimpleNamespace(last_candidates_by_id={"1": ["Hello there my friend", "Merhaba dostum"]})
+    assert dubber._aday_durumu(ceviri, segmentler)["adaylar"] == {"1": ["Merhaba dostum"]}
+
+
+def test_devamda_metin_okunan_adayla_ayni_kalir(tmp_path):
+    ses = np.zeros(160, dtype=np.float32)
+    sonuc = service.TTSBuildResult(audio=ses, timing_infos=[], segment_audios={1: ses})
+    manifest, _ = dubber._write_tts_checkpoint(str(tmp_path), sonuc, 16000, {"1": "okunan aday"})
+    segmentler = [_segment(1, "ilk aday", 0, 1)]
+    dubber._okunan_metinleri_yukle(manifest, segmentler)
+    assert segmentler[0].text == "okunan aday"

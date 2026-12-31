@@ -1287,7 +1287,9 @@ def _alignment_words_for_final_segments(alignment: Dict[str, Any]) -> List[Dict[
     return words
 
 
-def _write_tts_checkpoint(run_dir: str, tts_result: TTSBuildResult, sample_rate: int) -> Tuple[str, str]:
+def _write_tts_checkpoint(
+    run_dir: str, tts_result: TTSBuildResult, sample_rate: int, secilen_metinler: Optional[Dict[str, str]] = None
+) -> Tuple[str, str]:
     checkpoint_dir = Path(run_dir) / "pipeline_tts_result"
     segment_dir = checkpoint_dir / "segment_audios"
     segment_dir.mkdir(parents=True, exist_ok=True)
@@ -1305,6 +1307,7 @@ def _write_tts_checkpoint(run_dir: str, tts_result: TTSBuildResult, sample_rate:
         "sample_rate": int(sample_rate),
         "mixed_audio": mixed_audio_path.relative_to(checkpoint_dir).as_posix(),
         "segment_audios": segment_files,
+        "secilen_metinler": dict(secilen_metinler or {}),
         "timing_infos": _json_checkpoint_value(tts_result.timing_infos),
         "verified_word_timeline": _json_checkpoint_value(tts_result.verified_word_timeline),
     }
@@ -1331,6 +1334,13 @@ def _release_tts_audio_for_video(tts_result: TTSBuildResult, manifest_path: str,
     tts_result.segment_audios = audio_files
     tts_result.audio = np.empty(0, dtype=np.float32)
     logger.info("[AUDIO-MEMORY] Parent TTS arrays released; %d checkpoint file references retained", len(audio_files))
+
+
+def _okunan_metinleri_yukle(manifest_path: str, segments: List[Segment]) -> None:
+    """Devamda segment metni sesin söylediği adayla aynı olsun (SRT ve metin dosyaları bu metinden yazılır)."""
+    metinler = json.loads(Path(manifest_path).read_text(encoding="utf-8")).get("secilen_metinler") or {}
+    for seg in segments:
+        seg.text = metinler.get(str(seg.index)) or seg.text
 
 
 def _read_tts_checkpoint(manifest_path: str, expected_sample_rate: int) -> TTSBuildResult:
@@ -1618,9 +1628,18 @@ def _get_real_tts_selection_settings(cfg: DubConfig) -> Dict:
 
 
 def _aday_durumu(translator, segments: List[Segment]) -> Dict[str, Any]:
-    """Çevirinin ürettiği adaylar; seslendirme yeni bir çevirici kurduğu için checkpoint ile taşınır."""
+    """Çevirinin ürettiği adaylar; seslendirme yeni bir çevirici kurduğu için checkpoint ile taşınır.
+
+    Kaynakla aynı kalmış (çevrilmemiş) adaylar süzülür: süreye uysa bile kaynak dilde okunmamalı.
+    """
+    from dublaj_hatti.bolum_40_ceviri.bridge_motor_orkestratoru.quality import filter_source_like_translations
+
+    kaynak = {str(seg.index): str(getattr(seg, "original_source_text", "") or "") for seg in segments}
     return {
-        "adaylar": {str(k): [str(i) for i in v] for k, v in (getattr(translator, "last_candidates_by_id", {}) or {}).items()},
+        "adaylar": {
+            str(k): filter_source_like_translations(kaynak.get(str(k), ""), v)[0]
+            for k, v in (getattr(translator, "last_candidates_by_id", {}) or {}).items()
+        },
         "kanonik": {str(k): str(v) for k, v in (getattr(translator, "canonical_target_by_id", {}) or {}).items()},
         "secilen": {str(seg.index): str(seg.text or "").strip() for seg in segments},
     }
@@ -4863,6 +4882,7 @@ def full_dub_pipeline(source: str, base_dir: str, cfg: Optional[DubConfig] = Non
             tts_payload = checkpoint_store.stage_payload("tts_ve_segment_sesleri")
             tts_manifest_path = _checkpoint_absolute_path(run_dir, tts_payload["manifest_path"])
             tts_result = _read_tts_checkpoint(tts_manifest_path, cfg.sample_rate)
+            _okunan_metinleri_yukle(tts_manifest_path, segments)
             logger.info("Checkpoint kullanildi: tts_ve_segment_sesleri")
         else:
             checkpoint_store.begin_stage("tts_ve_segment_sesleri", 11, 2, tts_inputs)
@@ -4892,7 +4912,9 @@ def full_dub_pipeline(source: str, base_dir: str, cfg: Optional[DubConfig] = Non
                     logger,
                     run_dir,
                 )
-                tts_manifest_path, tts_checkpoint_dir = _write_tts_checkpoint(run_dir, tts_result, cfg.sample_rate)
+                tts_manifest_path, tts_checkpoint_dir = _write_tts_checkpoint(
+                    run_dir, tts_result, cfg.sample_rate, {str(seg.index): seg.text for seg in segments}
+                )
                 checkpoint_store.complete_stage(
                     "tts_ve_segment_sesleri",
                     {"manifest_path": _checkpoint_relative_path(run_dir, tts_manifest_path)},

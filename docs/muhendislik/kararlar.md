@@ -451,8 +451,8 @@ yaşayan sürecin bir iş parçacığında çalışıp belleği yalnız `del` + 
   aktarmayan ayrı bir alt süreçte (`xtts_tts/kosucu.py`); CPML onayı ve kullanıcının verdiği referans kayıt zorunlu.
 - Tüm motorlar aynı sonuç sözleşmesini döndürür; ortak yürütme katmanı gerçek `processed_duration`'ı ölçer, ortak
   karıştırıcı her segmenti başlangıç zamanına yerleştirir.
-- Gerçek TTS aday seçimi, onarım turları ve `atempo` yalnız Supertonic + LLM çeviri arka ucunda çalışır; VoxCPM2 ve
-  XTTS segment başına tek üretim yapar, kalan süre farkını video yeniden zamanlaması karşılar.
+- Gerçek TTS aday seçimi, onarım turları ve `atempo` yalnız Supertonic + LLM çeviri arka ucunda çalışır (VoxCPM2'de
+  yalnız `single_pass_2` ile 2 aday); bunun dışında VoxCPM2 ve XTTS segment başına tek üretim yapar, kalan süre farkını video yeniden zamanlaması karşılar.
 - Hiçbir motor başka motora düşmez (0009).
 
 ### Sonuçlar

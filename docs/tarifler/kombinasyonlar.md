@@ -116,7 +116,7 @@ choice has no effect in that combination). Rules: `src/dublaj_hatti/yapilandirma
 | `ceviri.arka_uc=yerel` | `genel.hedef_dil` ≠ `tr` | error | Opus-MT is English → Turkish only |
 | `ceviri.arka_uc=yerel` | `transkripsiyon.kaynak_dil` ≠ `en`/`auto` | error | same |
 | `ceviri.arka_uc=auto` | no Codex/Claude CLI + target ≠ `tr` | error (at start) | the automatic choice fell back to local |
-| `ses.akis` ≠ `natural_blocks_1` | local translation or VoxCPM2 | warning | candidate/repair flows need an LLM + Supertonic |
+| `ses.akis` ≠ `natural_blocks_1` | local translation, or VoxCPM2 with a flow other than `single_pass_2` | warning | candidate/repair flows need an LLM + Supertonic; VoxCPM2 supports only the 2-candidate flow |
 | parakeet | `kaynak_dil` ≠ `en`/`auto` | error | English-only engines |
 | crisperwhisper (turbo) | `genel.cihaz=cpu` or no CUDA | error | NVIDIA GPU only |
 | crisper / cpu_align | `ileri.pyannote_konusmaci_ayrimi=true` | error | these engines do not separate speakers |
@@ -266,7 +266,7 @@ Kurallar `src/dublaj_hatti/yapilandirma.py` → `uyumluluk_denetle()`, testleri 
 | `ceviri.arka_uc=yerel` | `genel.hedef_dil` ≠ `tr` | hata | Opus-MT yalnız İngilizce → Türkçe |
 | `ceviri.arka_uc=yerel` | `transkripsiyon.kaynak_dil` ≠ `en`/`auto` | hata | aynı |
 | `ceviri.arka_uc=auto` | Codex/Claude CLI yok + hedef ≠ `tr` | hata (başlarken) | otomatik seçim yerel'e düştü |
-| `ses.akis` ≠ `natural_blocks_1` | yerel çeviri ya da VoxCPM2 | uyarı | aday/onarım akışları LLM + Supertonic ister |
+| `ses.akis` ≠ `natural_blocks_1` | yerel çeviri ya da `single_pass_2` dışı akışla VoxCPM2 | uyarı | aday/onarım akışları LLM + Supertonic ister; VoxCPM2 yalnız 2 adaylı akışı destekler |
 | parakeet | `kaynak_dil` ≠ `en`/`auto` | hata | yalnız İngilizce motorlar |
 | crisperwhisper (turbo) | `genel.cihaz=cpu` ya da CUDA yok | hata | yalnız NVIDIA GPU |
 | crisper / cpu_align | `ileri.pyannote_konusmaci_ayrimi=true` | hata | bu motorlar konuşmacı ayırmaz |
