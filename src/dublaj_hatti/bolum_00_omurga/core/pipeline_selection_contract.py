@@ -6,7 +6,8 @@ from dublaj_hatti.bolum_50_seslendirme.supertonic_tts.flow_modes import get_supe
 
 
 def translation_flow_signature(tts_engine: str, supertonic_flow_mode: str = "") -> dict[str, Any]:
-    settings = get_supertonic_flow_settings(supertonic_flow_mode) if tts_engine == "supertonic" else {}
+    iki_aday = tts_engine == "voxcpm2" and supertonic_flow_mode == "single_pass_2"
+    settings = get_supertonic_flow_settings(supertonic_flow_mode) if tts_engine == "supertonic" or iki_aday else {}
     return {
         "candidate_count": int(settings.get("initial_candidate_count", settings.get("candidate_count")) or 1),
         "translation_group_size": int(settings.get("translation_group_size") or 0),

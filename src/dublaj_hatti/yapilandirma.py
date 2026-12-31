@@ -357,9 +357,10 @@ def uyumluluk_denetle(ayar: dict[str, Any]) -> list[Bulgu]:
         if kaynak not in ("auto", "en"):
             hata("yerel çeviri (Opus-MT) yalnız İngilizce kaynak çevirir; LLM arka ucu seçin",
                  "ceviri.arka_uc", "transkripsiyon.kaynak_dil")
-    if dublaj and ayar["ses.akis"] != "natural_blocks_1" and (ceviri == "yerel" or tts != "supertonic"):
-        uyari("ses.akis (aday/onarım akışı) yalnız LLM çeviri arka ucu + Supertonic ile etkilidir; bu seçimde "
-              "yok sayılır", "ses.akis", "ceviri.arka_uc", "ses.motor")
+    akis_etkili = tts == "supertonic" or (tts == "voxcpm2" and ayar["ses.akis"] == "single_pass_2")
+    if dublaj and ayar["ses.akis"] != "natural_blocks_1" and (ceviri == "yerel" or not akis_etkili):
+        uyari("ses.akis (aday/onarım akışı) yalnız LLM çeviri arka ucu + Supertonic ile, VoxCPM2'de yalnız "
+              "single_pass_2 (2 aday) ile etkilidir; bu seçimde yok sayılır", "ses.akis", "ceviri.arka_uc", "ses.motor")
     # --- transkripsiyon ------------------------------------------------------------------------------------
     deneysel = {m.ad: m.deneysel for m in kayit.motorlar("stt") if m.deneysel}
     if stt in deneysel:

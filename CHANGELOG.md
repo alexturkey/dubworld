@@ -16,6 +16,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Model downloader: two processes asking for the same file no longer write into it at the same time (per-file lock held
   from `.part` to the final rename; the second one re-checks and skips).
 
+- VoxCPM2: `ses.akis = "single_pass_2"` with an LLM translator now reads two translation candidates per segment and keeps
+  the one that fits the original time better (about twice the voice time). Other flows are still ignored with a warning.
+
+### Fixed
+
+- Claude Code translation: the natural-blocks review retry no longer stops the job with a missing-argument `TypeError`.
+- Multi-candidate flows (`single_pass_2`, `single_pass_10`, `repair_*`): the extra candidates were lost between translation
+  and voicing, so only the first one was read. They are now kept, also when a job is resumed; a line you edited in the
+  review step uses only your text.
+
 ### Changed
 
 - **Default transcription engine** (`transkripsiyon.motor = "auto"`): CrisperWhisper Turbo if installed, otherwise

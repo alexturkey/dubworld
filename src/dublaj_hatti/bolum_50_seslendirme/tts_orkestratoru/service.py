@@ -490,6 +490,10 @@ def _clone_segment_audio(segment_audio: SegmentAudio) -> SegmentAudio:
 def _candidate_record_voice_id(seg: "Segment", cfg: "DubConfig", global_voice_id: str) -> str:
     if cfg.tts_engine == "supertonic":
         return resolve_supertonic_voice_id(seg, cfg, global_voice_id)
+    if cfg.tts_engine == "voxcpm2":
+        from dublaj_hatti.bolum_50_seslendirme.voxcpm2_tts.api import _segment_voice
+
+        return _segment_voice(seg, cfg)
     return _segment_voice_id(seg, cfg, global_voice_id)
 
 
@@ -525,6 +529,10 @@ def build_dubbed_audio_with_real_candidate_selection(
         manager = None
         primary_engine_name = "Supertonic TTS"
         global_voice_id = cfg.tts_voice_id if cfg.tts_voice_id else get_supertonic_default_voice_id()
+    elif cfg.tts_engine == "voxcpm2":
+        manager = None
+        primary_engine_name = "voxcpm2"
+        global_voice_id = ""
     else:
         raise ValueError(f"Desteklenmeyen TTS motoru: {cfg.tts_engine}")
 
@@ -712,6 +720,11 @@ def build_dubbed_audio_with_real_candidate_selection(
     elif unique_segments:
         if cfg.tts_engine == "supertonic":
             raise RuntimeError("Supertonic aday olcumu lane kapisindan gecmeden calisamaz")
+        elif cfg.tts_engine == "voxcpm2":
+            from dublaj_hatti.bolum_50_seslendirme.voxcpm2_tts.api import measure_voxcpm2_candidates
+
+            measured = measure_voxcpm2_candidates(unique_segments, cfg, run_dir, round_label, eval_id_to_key)
+            audio_by_key.update({key: _segment_audio_from_prepared_audio(audio) for key, audio in measured.items()})
         else:
             raise ValueError(f"Desteklenmeyen TTS motoru: {cfg.tts_engine}")
 
@@ -948,7 +961,7 @@ def build_dubbed_audio_with_real_candidate_selection(
         timing_infos.append(timing_info)
 
     max_end = max((seg.end for seg in segments), default=0.0)
-    if cfg.tts_engine == "supertonic":
+    if cfg.tts_engine in ("supertonic", "voxcpm2"):
         mix = build_supertonic_audio_mix(chosen_audios, max_end, cfg.sample_rate)
     else:
         raise ValueError(f"Desteklenmeyen TTS motoru: {cfg.tts_engine}")

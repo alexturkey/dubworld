@@ -106,6 +106,7 @@ supertonic_ses = "F1"
 # Çeviri + seslendirme akışı (Supertonic): natural_blocks_1 (önerilen) | single_pass_1 | single_pass_2 |
 # single_pass_10 | repair_3_light | repair_2_initial_1_repair_2 | repair_1 .. repair_7
 # Aday/onarım akışları yalnız LLM çeviri arka ucunda (codex, claude_code, API'ler) çalışır; yerel'de yok sayılır.
+# VoxCPM2'de yalnız single_pass_2 etkilidir: 2 aday okunur, süreye daha iyi uyan kullanılır (seslendirme ~2 kat sürer).
 akis = "natural_blocks_1"
 # Çeviri hedef süresi çarpanı: çeviri, kaynak süre × bu değer kadar okunacak uzunlukta istenir (kaynakla aynı, 1.2).
 # Supertonic'in sentez hızını DEĞİŞTİRMEZ: her ses profilinin ölçülmüş tek sabit hızı vardır (F1 1.30, F2 1.15,

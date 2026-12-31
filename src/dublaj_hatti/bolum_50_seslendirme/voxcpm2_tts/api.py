@@ -7,6 +7,7 @@ import logging
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, Dict
 
 import soundfile as sf
@@ -76,20 +77,42 @@ def _run_engine(voice: str, parts: list, cfg, work_dir: Path) -> Dict[str, Any]:
     return json.loads(result_path.read_text(encoding="utf-8"))
 
 
-def build_voxcpm2_dubbed_audio(segments, cfg, run_dir: str) -> SupertonicDubResult:
-    by_voice: Dict[str, list] = {}
-    for seg in segments:
-        by_voice.setdefault(_segment_voice(seg, cfg), []).append({"index": seg.index, "text": seg.text})
-
+def _seslendir(by_voice: Dict[str, list], cfg, work_root: Path) -> Dict[int, dict]:
     raw_results: Dict[int, dict] = {}
     for number, (voice, parts) in enumerate(sorted(by_voice.items()), 1):
         logger.info("[VOXCPM2] ses=%s parca=%d", voice, len(parts))
-        summary = _run_engine(voice, parts, cfg, Path(run_dir) / "voxcpm2" / f"ses_{number:02d}")
+        summary = _run_engine(voice, parts, cfg, work_root / f"ses_{number:02d}")
         if summary.get("hatali"):
             raise VoxCPM2Hatasi(f"VoxCPM2 su segmentleri bitiremedi (EOS yok): {summary['hatali'][:10]}")
         for index, path in summary["wavlar"].items():
             audio, rate = sf.read(path, dtype="float32")
             raw_results[int(index)] = {"wav_array": audio, "sample_rate": rate, "debug": {"voice_id": voice}}
+    return raw_results
+
+
+def measure_voxcpm2_candidates(unique_segments: list, cfg, run_dir: str, round_label: str, eval_id_to_key: dict) -> dict:
+    """Her aday metni segmentin sesiyle okur; {ses anahtarı: hazırlanmış ses} döndürür."""
+    by_voice: Dict[str, list] = {}
+    for item in unique_segments:
+        by_voice.setdefault(item["voice_id"], []).append({"index": item["index"], "text": item["text"]})
+    raw_results = _seslendir(by_voice, cfg, Path(run_dir) / "voxcpm2" / f"aday_{round_label}")
+    missing = [item["index"] for item in unique_segments if item["index"] not in raw_results]
+    if missing:
+        raise VoxCPM2Hatasi(f"VoxCPM2 aday seslendirmesi eksik: {len(missing)} aday (ilk: {missing[:10]})")
+    audio_by_key = {}
+    for item in unique_segments:
+        seg = SimpleNamespace(index=item["index"], start=item["start"], end=item["start"] + item["duration"])
+        prepared = prepare_supertonic_result_for_segment(seg, raw_results[item["index"]], cfg.sample_rate, item["voice_id"])[3]
+        prepared.engine_name = VOXCPM2_ENGINE_ID
+        audio_by_key[eval_id_to_key[item["index"]]] = prepared
+    return audio_by_key
+
+
+def build_voxcpm2_dubbed_audio(segments, cfg, run_dir: str) -> SupertonicDubResult:
+    by_voice: Dict[str, list] = {}
+    for seg in segments:
+        by_voice.setdefault(_segment_voice(seg, cfg), []).append({"index": seg.index, "text": seg.text})
+    raw_results = _seslendir(by_voice, cfg, Path(run_dir) / "voxcpm2")
 
     missing = [seg.index for seg in segments if seg.text.strip() and seg.index not in raw_results]
     if missing:

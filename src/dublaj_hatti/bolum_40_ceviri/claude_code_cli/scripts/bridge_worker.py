@@ -970,7 +970,7 @@ def run_natural_blocks_with_chain_review(job: dict[str, Any], timeout_seconds: i
         if not retry_job.get("segments"):
             break
         retry_result, retry_meta = run_claude_model(retry_job, timeout_seconds)
-        result = replace_natural_blocks_retry_result(result, retry_result)
+        result = replace_natural_blocks_retry_result(job, result, retry_result)
         review_runs.append({
             "attempt": attempt,
             "violation_count": len(violations),

@@ -38,8 +38,9 @@
   because it needs an NVIDIA GPU (2.6–3.0 GB VRAM) and a separate install; the CPU path is refused because 48.5 s of
   audio took 535 s ([ADR 0015](../adr/0015-tts-engine-set-and-default.md)).
 - **How it fits:** same result contract as Supertonic: the shared execution layer measures the real duration and the
-  mixer places each segment at its start. There are no candidates, repair rounds or `atempo` for this engine, so
-  `ses.akis` has no effect; the video retiming absorbs the difference. A per-speaker voice map skips gender prediction.
+  mixer places each segment at its start. `ses.akis = "single_pass_2"` with an LLM translator reads 2 translation
+  candidates per segment and keeps the one that fits the time better (about twice the voice time); other `ses.akis`
+  values have no effect, and there are no repair rounds or `atempo`. The video retiming absorbs the difference. A per-speaker voice map skips gender prediction.
   Near the 4 GB limit, VRAM can spill into shared memory and slow generation without an error.
 - **4 GB speed-ups (audio.cpp CUDA build, sm_61):** Q8_0 GGUF weights, a KV cache sized to the request, the AudioVAE encoder on the CPU, LM and decoder never in VRAM together, chunked decoding, zeroed CUDA buffers and an on-disk reference-embedding cache. Each change, its environment variable and its measurement are in the sister repository: [docs/4gb.md](https://github.com/alexturkey/voxcpm2-turkce-ses-tasarimi/blob/main/docs/4gb.md). This repository installs that build at a pinned commit and does not modify it.
 - Details: [tts_timing_and_mix.md](../engineering/tts_timing_and_mix.md) §7 · [gpu_memory_and_isolation.md](../engineering/gpu_memory_and_isolation.md) §3
@@ -83,8 +84,9 @@
   çünkü NVIDIA GPU (2.6–3.0 GB VRAM) ve ayrı bir kurulum ister; işlemci yolu reddedilir, çünkü 48.5 sn ses 535 sn
   sürdü ([ADR 0015](../adr/0015-tts-engine-set-and-default.md)).
 - **Diğer parçalarla ahengi:** Supertonic ile aynı sonuç sözleşmesi: ortak yürütme katmanı gerçek süreyi ölçer ve
-  karıştırıcı her segmenti başlangıcına yerleştirir. Bu motor için aday, onarım turu ya da `atempo` yoktur, bu yüzden
-  `ses.akis` etkisizdir; farkı video yeniden zamanlaması karşılar. Konuşmacı başına ses haritası cinsiyet tahminini atlar.
+  karıştırıcı her segmenti başlangıcına yerleştirir. LLM çevirisiyle `ses.akis = "single_pass_2"` her segment için 2 çeviri
+  adayını okur ve süreye daha iyi uyanı kullanır (seslendirme süresi yaklaşık iki katına çıkar); öteki `ses.akis`
+  değerleri etkisizdir, onarım turu ve `atempo` yoktur. Farkı video yeniden zamanlaması karşılar. Konuşmacı başına ses haritası cinsiyet tahminini atlar.
   4 GB sınırına yakın VRAM paylaşılan belleğe taşabilir ve üretimi hata vermeden yavaşlatabilir.
 - **4 GB hızlandırmaları (audio.cpp CUDA derlemesi, sm_61):** Q8_0 GGUF ağırlık, isteğe göre boyutlanan KV önbelleği, işlemcide AudioVAE kodlayıcı, LM ile kod çözücünün VRAM'de hiç birlikte durmaması, parçalı kod çözme, sıfırlanan CUDA arabellekleri ve diskte referans gömme önbelleği. Her değişiklik, ortam değişkeni ve ölçümü kardeş repoda: [docs/4gb.md](https://github.com/alexturkey/voxcpm2-turkce-ses-tasarimi/blob/main/docs/4gb.md). Bu repo o derlemeyi sabit commit'te kurar ve değiştirmez.
 - Ayrıntı: [tts_timing_and_mix.md](../engineering/tts_timing_and_mix.md) §7 · [gpu_memory_and_isolation.md](../engineering/gpu_memory_and_isolation.md) §3

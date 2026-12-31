@@ -728,7 +728,19 @@ def _last_stderr_line(stderr: str | None) -> str:
     return lines[-1] if lines else "stderr bos"
 
 
+def _voxcpm2_iki_aday(cfg: DubConfig) -> bool:
+    """VoxCPM2'de yalnız `single_pass_2` akışı etkilidir: 2 çeviri adayı seslendirilir, süreye uyan seçilir."""
+    return (
+        cfg.tts_engine == "voxcpm2"
+        and cfg.translator_engine == "codex_bridge"
+        and cfg.supertonic_flow_mode == "single_pass_2"
+        and str(getattr(cfg, "dubbing_mode", "segment_sync") or "segment_sync").strip().lower() == "segment_sync"
+    )
+
+
 def should_use_real_tts_candidate_selection(cfg: DubConfig) -> bool:
+    if _voxcpm2_iki_aday(cfg):
+        return True
     if cfg.translator_engine != "codex_bridge" or cfg.tts_engine != "supertonic":
         return False
     if cfg.target_lang == "tr":
@@ -1600,9 +1612,26 @@ def _rebuild_alignment_from_segment_words_if_available(segments: List[Segment], 
 
 
 def _get_real_tts_selection_settings(cfg: DubConfig) -> Dict:
-    if cfg.tts_engine == "supertonic":
+    if cfg.tts_engine == "supertonic" or _voxcpm2_iki_aday(cfg):
         return get_supertonic_flow_settings(cfg.supertonic_flow_mode)
     return {}
+
+
+def _aday_durumu(translator, segments: List[Segment]) -> Dict[str, Any]:
+    """Çevirinin ürettiği adaylar; seslendirme yeni bir çevirici kurduğu için checkpoint ile taşınır."""
+    return {
+        "adaylar": {str(k): [str(i) for i in v] for k, v in (getattr(translator, "last_candidates_by_id", {}) or {}).items()},
+        "kanonik": {str(k): str(v) for k, v in (getattr(translator, "canonical_target_by_id", {}) or {}).items()},
+        "secilen": {str(seg.index): str(seg.text or "").strip() for seg in segments},
+    }
+
+
+def _aday_durumunu_yukle(translator, durum: Dict[str, Any], segments: List[Segment]) -> None:
+    """Adayları geri yükler; metni gözden geçirmede elle değişen segmentin eski adayları bırakılır."""
+    secilen = durum.get("secilen") or {}
+    ayni = {str(seg.index) for seg in segments if secilen.get(str(seg.index)) == str(seg.text or "").strip()}
+    translator.last_candidates_by_id = {k: list(v) for k, v in (durum.get("adaylar") or {}).items() if k in ayni}
+    translator.canonical_target_by_id = {k: v for k, v in (durum.get("kanonik") or {}).items() if k in ayni}
 
 
 def _candidate_pool_from_translator(segments: List[Segment], translated_texts: List[str], translator) -> Dict[str, List[str]]:
@@ -1920,7 +1949,7 @@ def build_audio_with_real_tts_selection(
     max_measurement_rounds = max_repair_rounds + 1
     selection_settings = _get_real_tts_selection_settings(cfg)
     if selection_settings:
-        log_prefix = "[SUPERTONIC]"
+        log_prefix = "[VOXCPM2]" if cfg.tts_engine == "voxcpm2" else "[SUPERTONIC]"
         logger.info(
             "%s Akis modu: %s | ilk_aday=%s | repair_aday=%s | repair=%s | max_repair=%s",
             log_prefix,
@@ -4688,6 +4717,7 @@ def full_dub_pipeline(source: str, base_dir: str, cfg: Optional[DubConfig] = Non
             translation_payload = checkpoint_store.stage_payload("ceviri")
             translation_result_path = _checkpoint_absolute_path(run_dir, translation_payload["result_path"])
             segments, checkpoint_source_lang, alignment = _read_transcription_checkpoint(translation_result_path)
+            aday_durumu = dict(translation_payload.get("aday_durumu") or {})
             if checkpoint_source_lang != src_lang:
                 raise RuntimeError("Ceviri checkpoint kaynak dili mevcut istekle uyusmuyor")
             translated_texts = [segment.text for segment in segments]
@@ -4722,6 +4752,7 @@ def full_dub_pipeline(source: str, base_dir: str, cfg: Optional[DubConfig] = Non
                     setattr(seg, "original_source_text", original_texts.get(seg.index, seg.text))
                 for seg, translated_text in zip(segments, translated_texts):
                     seg.text = translated_text
+                aday_durumu = _aday_durumu(translator, segments)
                 translation_result_path = _write_transcription_checkpoint(
                     run_dir,
                     segments,
@@ -4734,6 +4765,7 @@ def full_dub_pipeline(source: str, base_dir: str, cfg: Optional[DubConfig] = Non
                     {
                         "result_path": _checkpoint_relative_path(run_dir, translation_result_path),
                         "video_usage_report": str(getattr(translator, "last_video_usage_report", "") or ""),
+                        "aday_durumu": aday_durumu,
                     },
                     [translation_result_path],
                 )
@@ -4839,6 +4871,7 @@ def full_dub_pipeline(source: str, base_dir: str, cfg: Optional[DubConfig] = Non
                     current_translator = translator
                     if should_use_real_tts_candidate_selection(cfg) and translator is not None:
                         current_translator = _create_segment_translator(cfg, request_metadata, src_lang)
+                        _aday_durumunu_yukle(current_translator, aday_durumu, segments)
                         selection_settings = _get_real_tts_selection_settings(cfg)
                         max_repair_rounds = int(selection_settings.get("max_repair_rounds") or 0)
                         result = build_audio_with_real_tts_selection(
